@@ -1,0 +1,11 @@
+{
+  "name": "resume-analyzer-and-job-recommendation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TalentPulse Resume Analyzer and Job Recommendation System",
+  "scripts": {
+    "dev": "npx --yes concurrently -n \"BACKEND,FRONTEND\" -c \"cyan,magenta\" \"npm run backend\" \"npm run frontend\"",
+    "backend": "cd backend && \"../.venv/Scripts/python.exe\" -m uvicorn app.main:app --reload --port 8000",
+    "frontend": "cd frontend && npm run dev"
+  }
+}

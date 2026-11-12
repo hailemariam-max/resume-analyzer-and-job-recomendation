@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    container_name: resume_analyzer_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: resume
+      POSTGRES_PASSWORD: resume_pass
+      POSTGRES_DB: resume_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    container_name: resume_analyzer_backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://resume:resume_pass@db:5432/resume_db
+      SECRET_KEY: ${SECRET_KEY:-development-super-secret-key-32chars-min-length-12345}
+      ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: node:20-alpine
+    container_name: resume_analyzer_frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install && npm run dev -- --host"
+    ports:
+      - "5173:5173"
+
+volumes:
+  pgdata:

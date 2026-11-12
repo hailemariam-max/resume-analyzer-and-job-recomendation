@@ -1,0 +1,2597 @@
+[0] [MEKDELA AMBA UNIVERSITY]
+[1] [COLLEGE / FACULTY OF COMPUTING AND INFORMATICS]
+[2] DEPARTMENT OF SOFTWARE ENGINEERING
+[3] FINAL YEAR PROJECT DOCUMENTATION
+[4] RESUME ANALYZER &
+[5] JOB RECOMMENDATION SYSTEM
+[6] An Intelligent Web-Based System for Automated Resume Parsing, ATS Scoring and Personalized Job Matching
+[7] Submitted in partial fulfillment of the requirements for the degree of
+[8] Bachelor of Science in Software Engineering
+[9] Prepared by:
+[10] [HAILEMARIAM EYASSU]  -  ID: [XXXX/XX]
+[11] [BETELHEM KEFELEGN]  -  ID: [XXXX/XX]
+[12] [MAHLET TADELE]  -  ID: [XXXX/XX]
+[13] [YOSEPH SEWUNET]  -  ID: []
+[14] Advisor: [Advisor Name (MSc / PhD)]
+[15] Co-Advisor: [Co-Advisor Name]
+[16] [TULU AWULIYA, ETHIOPIA]  -  [Month Year]
+[17] Academic Year: [20206 / 2027]
+[18] DECLARATION
+[19] We, the undersigned, declare that this project documentation entitled "Resume Analyzer & Job Recommendation System" is our original work. It has not been submitted to any other university or institution for the award of any degree, diploma or certificate. All sources of information, tools, libraries and literature used or quoted in this work have been duly acknowledged in the references.
+[20] We further declare that the source code, database design, algorithms and test results presented in this document were designed, implemented and verified by the project team under the guidance of the project advisor.
+[21] Student 1 (Name & Signature): ____________________    Date: __________
+[22] Student 2 (Name & Signature): ____________________    Date: __________
+[23] Student 3 (Name & Signature): ____________________    Date: __________
+[24] Approval by Advisor
+[25] This project documentation has been submitted for examination with my approval as the university advisor.
+[26] Advisor (Name & Signature): ____________________    Date: __________
+[27] Co-Advisor (Name & Signature): ____________________    Date: __________
+[28] Approval by Examining Board
+[29] Role
+[30] Name
+[31] Signature
+[32] Date
+[33] Chairperson
+[34] Internal Examiner
+[35] External Examiner
+[36] Department Head
+[37] ACKNOWLEDGEMENT
+[38] First and foremost, we thank Almighty God for giving us the health, patience and strength to complete this project. We would like to express our sincere gratitude to our advisor, [Advisor Name], for the continuous guidance, constructive feedback and encouragement that shaped this work from the initial proposal to the final implementation.
+[39] We are also grateful to the Department of Software Engineering and all instructors who equipped us with the knowledge of software design, databases, web technologies, algorithms and software testing that made this project possible. We thank the volunteers who shared their resumes for testing and the classmates who evaluated the usability of the prototype.
+[40] Finally, we thank our families and friends for their moral, financial and emotional support throughout our university years.
+[41] ABSTRACT
+[42] Finding a suitable job is a time-consuming and error-prone process for graduates and job seekers. Recruiters, on the other hand, receive hundreds of resumes for a single vacancy and rely on Applicant Tracking Systems (ATS) that automatically filter candidates by keywords. Many qualified candidates are rejected simply because their resumes are poorly structured or do not contain the expected skills. In addition, job seekers have no easy way to discover which advertised positions match their real skill set.
+[43] This project presents the Resume Analyzer & Job Recommendation System, a full-stack web application that automatically analyzes a resume and recommends the most suitable jobs. The system accepts resumes in PDF, DOCX and TXT formats, extracts the text, and applies a natural language processing pipeline to identify contact information, document sections, education, estimated years of experience and technical and soft skills from a curated taxonomy of 79 canonical skills (123 including aliases). A rule-based ATS scoring model then produces a score between 0 and 100 with actionable suggestions for improvement.
+[44] For job recommendation, a hybrid content-based algorithm ranks all available jobs using three signals: (1) skill coverage between the resume and the job requirements, (2) TF-IDF cosine similarity between the resume text and the job description, and (3) an experience-fit factor. The result is a ranked list that also reveals the matched skills and the missing skills (the learning gap) for every job.
+[45] The system was developed using the Agile Scrum methodology. The back end uses Python, FastAPI, SQLAlchemy and scikit-learn; the front end uses React; authentication uses JSON Web Tokens; and the data layer supports SQLite and PostgreSQL. A suite of 14 automated unit and integration tests passes successfully, and a sample evaluation shows that the engine ranks the most relevant job first for a backend-developer resume. The project demonstrates that a lightweight, explainable, hybrid recommender can provide useful career guidance without requiring large training datasets.
+[46] Keywords: Resume parsing, ATS score, job recommendation, TF-IDF, cosine similarity, natural language processing, FastAPI, React.
+[47] LIST OF ABBREVIATIONS
+[48] Abbreviation
+[49] Meaning
+[50] API
+[51] Application Programming Interface
+[52] ATS
+[53] Applicant Tracking System
+[54] CORS
+[55] Cross-Origin Resource Sharing
+[56] CRUD
+[57] Create, Read, Update, Delete
+[58] CV
+[59] Curriculum Vitae
+[60] DFD
+[61] Data Flow Diagram
+[62] DOCX
+[63] Microsoft Word Open XML Document
+[64] ERD
+[65] Entity Relationship Diagram
+[66] HTTP(S)
+[67] Hypertext Transfer Protocol (Secure)
+[68] JSON
+[69] JavaScript Object Notation
+[70] JWT
+[71] JSON Web Token
+[72] ML
+[73] Machine Learning
+[74] NLP
+[75] Natural Language Processing
+[76] ORM
+[77] Object Relational Mapping
+[78] PDF
+[79] Portable Document Format
+[80] REST
+[81] Representational State Transfer
+[82] SDLC
+[83] Software Development Life Cycle
+[84] SPA
+[85] Single Page Application
+[86] SQL
+[87] Structured Query Language
+[88] SRS
+[89] Software Requirements Specification
+[90] TF-IDF
+[91] Term Frequency - Inverse Document Frequency
+[92] UI / UX
+[93] User Interface / User Experience
+[94] UML
+[95] Unified Modeling Language
+[96] TABLE OF CONTENTS
+[97] DECLARATION1
+[98] Approval by Advisor1
+[99] Approval by Examining Board1
+[100] ACKNOWLEDGEMENT2
+[101] ABSTRACT3
+[102] LIST OF ABBREVIATIONS4
+[103] CHAPTER ONE: INTRODUCTION8
+[104] 1.1 Background of the Study8
+[105] 1.2 Statement of the Problem8
+[106] 1.3 Objectives of the Project9
+[107] 1.4 Scope of the Project9
+[108] 1.5 Significance of the Project10
+[109] 1.6 Methodology10
+[110] 1.7 Feasibility Study11
+[111] 1.8 Organization of the Document11
+[112] CHAPTER TWO: LITERATURE REVIEW12
+[113] 2.1 Introduction12
+[114] 2.2 Applicant Tracking Systems and Resume Parsing12
+[115] 2.3 Text Representation and Similarity12
+[116] 2.4 Recommender Systems13
+[117] 2.5 Related Work and Existing Systems14
+[118] 2.6 Research Gap14
+[119] 2.7 Summary14
+[120] CHAPTER THREE: SYSTEM ANALYSIS AND REQUIREMENTS15
+[121] 3.1 Overview of the Existing System15
+[122] 3.2 Proposed System15
+[123] 3.3 Stakeholders and Actors15
+[124] 3.4 Functional Requirements15
+[125] 3.5 Non-Functional Requirements16
+[126] 3.6 Use Case Model17
+[127] 3.7 Risk Analysis18
+[128] CHAPTER FOUR: SYSTEM DESIGN19
+[129] 4.1 Design Goals19
+[130] 4.2 System Architecture19
+[131] 4.3 Processing Pipeline20
+[132] 4.4 Algorithm Design20
+[133] 4.5 Database Design22
+[134] 4.6 REST API Design23
+[135] 4.7 Security Design23
+[136] 4.8 User Interface Design24
+[137] 4.9 Project Folder Structure24
+[138] CHAPTER FIVE: IMPLEMENTATION25
+[139] 5.1 Development Environment25
+[140] 5.2 Back-End Setup25
+[141] 5.3 Core Configuration and Database Layer25
+[142] 5.4 Data Models and Schemas26
+[143] 5.5 Security Module28
+[144] 5.6 Resume Parser Service30
+[145] 5.7 Skill Extraction Service30
+[146] 5.8 Resume Analyzer Service32
+[147] 5.9 Job Recommender Service35
+[148] 5.10 API Routers36
+[149] 5.11 Application Entry Point and Seed Data39
+[150] 5.12 Front-End Implementation (React)40
+[151] 5.13 Containerisation44
+[152] 5.14 Implementation Challenges and Solutions45
+[153] CHAPTER SIX: TESTING46
+[154] 6.1 Testing Strategy46
+[155] 6.2 Unit Tests46
+[156] 6.3 Integration Tests47
+[157] 6.4 Running the Tests49
+[158] 6.5 Functional Test Cases49
+[159] 6.6 Known Limitations Found During Testing50
+[160] CHAPTER SEVEN: RESULTS AND DISCUSSION51
+[161] 7.1 Sample Analysis Result51
+[162] 7.2 Sample Recommendation Result51
+[163] 7.3 Discussion52
+[164] 7.4 Recommended Evaluation Protocol (to complete with your own data)52
+[165] CHAPTER EIGHT: DEPLOYMENT AND USER MANUAL53
+[166] 8.1 System Requirements53
+[167] 8.2 Installation Steps (Manual)53
+[168] 8.3 Installation with Docker53
+[169] 8.4 Production Recommendations53
+[170] 8.5 User Manual54
+[171] CHAPTER NINE: CONCLUSION AND FUTURE WORK55
+[172] 9.1 Conclusion55
+[173] 9.2 Recommendations55
+[174] 9.3 Future Work55
+[175] 9.4 Ethical Considerations56
+[176] CHAPTER TEN: PROJECT MANAGEMENT (FULL ACADEMIC YEAR PLAN)57
+[177] 10.1 Work Breakdown and Timeline57
+[178] 10.2 Gantt Chart (Summary)57
+[179] 10.3 Team Roles58
+[180] 10.4 Estimated Budget58
+[181] 10.5 Advisor Meeting Log (Template)58
+[182] REFERENCES59
+[183] APPENDIX A: SAMPLE RESUME AND EXPECTED OUTPUT60
+[184] APPENDIX B: SAMPLE API INTERACTIONS61
+[185] APPENDIX C: SUGGESTED STYLING (frontend/src/styles.css)62
+[186] APPENDIX D: ADDITIONAL REGRESSION TEST IDEAS63
+[187] Note: right-click the table above and choose "Update Field" (or press F9) to refresh page numbers after opening in Word.
+[188] CHAPTER ONE: INTRODUCTION
+[189] 1.1 Background of the Study
+[190] The global job market has become increasingly digital. Companies publish vacancies on online portals, and job seekers submit resumes electronically. A single online vacancy may attract hundreds of applications, so most medium and large organizations use Applicant Tracking Systems (ATS) to scan, rank and filter resumes before a human recruiter reads them. These systems search for keywords, standard section headings and relevant experience, which means that a resume that is not written in an ATS-friendly way may be rejected automatically, regardless of the real ability of the candidate.
+[191] At the same time, fresh graduates in software engineering and related fields often do not know which skills the market demands, how to present their projects, or which advertised jobs fit their profile. Manual searching through many job posts is slow, and keyword search on job portals does not understand the content of a person's resume.
+[192] Advances in text processing, information retrieval and machine learning make it possible to automate two related tasks: (1) analyzing a resume to extract structured information and measure its quality, and (2) matching that structured information against job descriptions to recommend the best opportunities. This project, the Resume Analyzer & Job Recommendation System, integrates both tasks in one web application.
+[193] 1.2 Statement of the Problem
+[194] The following problems motivate this project:
+[195] Poor resume quality feedback: job seekers do not know whether their resume is ATS-friendly and receive no objective feedback on missing sections, weak wording or lack of measurable achievements.
+[196] Information overload: job seekers must manually read many job descriptions to decide which ones match their skills, which wastes time and causes missed opportunities.
+[197] Skill gap blindness: candidates rarely know which specific skills they lack for a target job, so they cannot plan their learning effectively.
+[198] Unstructured data: resumes come in different formats (PDF, Word, plain text) and layouts, making automatic extraction of skills, education and experience difficult.
+[199] Lack of explainability: many recommendation tools return a list of jobs without explaining why a job was recommended.
+[200] 1.3 Objectives of the Project
+[201] 1.3.1 General Objective
+[202] To design and develop a web-based system that automatically analyzes resumes, scores their ATS readiness and recommends the most suitable jobs with explainable matching results.
+[203] 1.3.2 Specific Objectives
+[204] To study existing resume parsing techniques, ATS behavior and recommender system approaches.
+[205] To gather and analyze functional and non-functional requirements from job seekers and administrators.
+[206] To design the system architecture, database, REST API and user interface.
+[207] To implement a resume parser that supports PDF, DOCX and TXT files.
+[208] To build a skill extraction module based on a curated skill taxonomy with alias normalization.
+[209] To develop an ATS scoring model that produces a score and improvement suggestions.
+[210] To develop a hybrid job recommendation algorithm combining skill matching, TF-IDF similarity and experience fit.
+[211] To implement secure authentication and role-based authorization (candidate and administrator).
+[212] To test the system using unit, integration and system tests and evaluate its recommendations.
+[213] To deploy the system using Docker for easy installation and reproducibility.
+[214] 1.4 Scope of the Project
+[215] 1.4.1 In Scope
+[216] User registration, login and role-based access.
+[217] Resume upload (PDF, DOCX, TXT up to 5 MB) and text extraction.
+[218] Extraction of contact information, sections, education, experience years and skills.
+[219] ATS score (0-100) with improvement suggestions.
+[220] Administrator management of job postings.
+[221] Ranked job recommendations with matched and missing skills.
+[222] Saving jobs of interest and viewing saved jobs.
+[223] 1.4.2 Out of Scope
+[224] Optical character recognition (OCR) for scanned image-only resumes.
+[225] Direct job application submission to external employers.
+[226] Automatic crawling of external job portals.
+[227] Collaborative filtering based on large-scale user behavior data.
+[228] 1.5 Significance of the Project
+[229] Job seekers obtain objective feedback, discover suitable jobs quickly and identify skills to learn.
+[230] Universities and career offices can use the tool to prepare graduates for the labour market.
+[231] Recruiters benefit from a transparent matching method that can be extended for candidate ranking.
+[232] Students and researchers receive a documented, tested and open reference implementation of a hybrid recommender.
+[233] 1.6 Methodology
+[234] 1.6.1 Development Methodology
+[235] The project followed the Agile Scrum framework [9]. The academic year was divided into two-week sprints, each ending with a working increment, a sprint review with the advisor and a retrospective. The product backlog was prioritised with the MoSCoW technique (Must, Should, Could, Won't). Version control used Git with feature branches and pull-request reviews.
+[236] 1.6.2 Data Collection and Requirement Elicitation
+[237] Review of [N] sample resumes (collected with consent and anonymised) and [N] job descriptions from public sources to design the skill taxonomy. [Replace N with your actual numbers.]
+[238] Interviews and questionnaires with [number] final year students and [number] HR practitioners. [Adjust to the survey you actually conducted.]
+[239] Study of existing tools and academic papers (Chapter Two).
+[240] 1.6.3 Tools and Technologies
+[241] Layer
+[242] Technology
+[243] Purpose
+[244] Back end
+[245] Python 3.12, FastAPI, Uvicorn
+[246] REST API and business logic
+[247] NLP / ML
+[248] scikit-learn (TF-IDF, cosine similarity), regex
+[249] Matching and information extraction
+[250] Document parsing
+[251] pdfplumber, python-docx
+[252] PDF and DOCX text extraction
+[253] Database
+[254] SQLite (dev), PostgreSQL (prod), SQLAlchemy 2.0
+[255] Persistent storage and ORM
+[256] Security
+[257] PBKDF2-HMAC-SHA256, JWT (PyJWT)
+[258] Password hashing, token authentication
+[259] Front end
+[260] React 18, Vite, Fetch API
+[261] Single page application
+[262] Testing
+[263] pytest, FastAPI TestClient
+[264] Unit and integration tests
+[265] DevOps
+[266] Docker, Docker Compose, Git/GitHub
+[267] Deployment and version control
+[268] Modeling
+[269] UML, ERD, Draw.io / matplotlib
+[270] System design diagrams
+[271] 1.7 Feasibility Study
+[272] Feasibility
+[273] Assessment
+[274] Technical
+[275] All technologies are open-source, well documented and known by the team. The algorithms run on a normal laptop without a GPU.
+[276] Operational
+[277] The web interface is simple (upload, view report, view jobs). No special training is needed. Administrators manage jobs through the API/admin screens.
+[278] Economic
+[279] No license cost. Development used personal computers and free tools. Hosting can be done on a low-cost VPS or free tier cloud service.
+[280] Schedule
+[281] The project fits in one academic year (two semesters) divided into 20 two-week sprints (see Chapter Ten).
+[282] Legal / Ethical
+[283] Resumes contain personal data. The system stores data only for the logged-in owner, hashes passwords and allows deletion of resumes.
+[284] 1.8 Organization of the Document
+[285] Chapter One introduces the project. Chapter Two reviews related literature. Chapter Three analyses the requirements. Chapter Four presents the system design. Chapter Five describes the implementation with complete source code. Chapter Six covers testing. Chapter Seven presents results and discussion. Chapter Eight is the deployment and user manual. Chapter Nine contains the conclusion and future work, and Chapter Ten documents the project management plan for the full academic year. References and appendices follow.
+[286] CHAPTER TWO: LITERATURE REVIEW
+[287] 2.1 Introduction
+[288] This chapter reviews the concepts and technologies on which the project is based: resume parsing, applicant tracking systems, text representation, recommender systems and related systems. It ends by identifying the research gap addressed by this work.
+[289] 2.2 Applicant Tracking Systems and Resume Parsing
+[290] An Applicant Tracking System is software that manages the recruitment process: it collects applications, parses resumes into structured fields, and ranks candidates for recruiters. Resume parsing converts an unstructured document into fields such as name, contact details, education, skills and work history. Approaches to parsing fall into three groups:
+[291] Rule-based and dictionary-based: regular expressions and skill dictionaries. They are fast, transparent and need no training data, but require maintenance of the dictionary.
+[292] Statistical / machine learning: sequence-labelling models such as CRF or BiLSTM-CRF trained on annotated resumes. They generalise better but need labelled data.
+[293] Deep learning / transformers: pre-trained language models such as BERT [10] fine-tuned for named-entity recognition. They give high accuracy but need more computation and data.
+[294] Because this project targets a lightweight, explainable and easily reproducible system without a large annotated corpus, a rule- and dictionary-based parser with alias normalization was selected, with an architecture that allows replacing the extractor by a trained model in the future.
+[295] 2.3 Text Representation and Similarity
+[296] 2.3.1 Bag of Words and TF-IDF
+[297] In the vector space model every document is represented as a vector of term weights. TF-IDF weights a term t in document d by multiplying its frequency in the document with its rarity in the collection [1][3]:
+[298] tf-idf(t, d) = tf(t, d) x log( N / df(t) )
+[299] where N is the number of documents and df(t) is the number of documents containing t. Terms that appear in every document receive low weight, while discriminative terms such as "kubernetes" or "tensorflow" receive high weight. This project uses sub-linear term frequency scaling, English stop-word removal and unigram plus bigram features.
+[300] 2.3.2 Cosine Similarity
+[301] The similarity between two vectors a and b is the cosine of the angle between them:
+[302] cos(a, b) = (a . b) / ( ||a|| x ||b|| )
+[303] The value ranges from 0 (no shared terms) to 1 (identical direction) and is independent of document length, which makes it suitable for comparing a long resume with a short job description.
+[304] 2.3.3 Word and Sentence Embeddings
+[305] Embedding models such as Word2Vec and Sentence-BERT [11] capture semantic similarity (for example, "JS" and "JavaScript"). They improve recall for synonyms but require pre-trained models and more memory. Our alias dictionary solves the most common synonym problem at low cost, and embeddings are proposed as future work.
+[306] 2.4 Recommender Systems
+[307] Recommender systems suggest items to users [2]. The main families are summarised below.
+[308] Approach
+[309] Idea
+[310] Advantages
+[311] Limitations
+[312] Content-based
+[313] Recommend items whose features match the user profile
+[314] No cold-start for new items; explainable; no other users needed
+[315] Limited novelty; needs good features
+[316] Collaborative filtering
+[317] Recommend what similar users liked
+[318] Discovers unexpected items
+[319] Cold-start; needs many interactions
+[320] Knowledge-based
+[321] Use explicit rules and constraints
+[322] Works with no history
+[323] Rules must be maintained
+[324] Hybrid
+[325] Combine several techniques
+[326] Balances strengths and weaknesses
+[327] More complex tuning
+[328] Job recommendation is naturally content-based because both the candidate (resume) and the item (job description) are rich text documents, and new users and new jobs appear constantly (cold-start). This project therefore adopts a hybrid content-based model that combines structured skill matching with unstructured text similarity and an experience constraint.
+[329] 2.5 Related Work and Existing Systems
+[330] System
+[331] Main features
+[332] Limitations (relative to this project)
+[333] LinkedIn Jobs
+[334] Large-scale job recommendation using profile, activity and network data
+[335] Closed-source, depends on a profile and platform activity; no explicit ATS score for uploaded files
+[336] Jobscan
+[337] Compares a resume with a pasted job description and gives a match rate
+[338] Manual comparison one job at a time; paid plans; no job database
+[339] Resume Worded
+[340] Resume scoring and feedback
+[341] Focus on feedback; no job recommendation
+[342] Open-source resume parsers (e.g. pyresparser)
+[343] Extract name, skills, education from resumes
+[344] Parsing only; limited maintenance; no recommendation or scoring
+[345] Local job portals
+[346] Keyword search and filters
+[347] No resume understanding; no skill-gap feedback
+[348] 2.6 Research Gap
+[349] Existing tools either analyse resumes or list jobs, but few open, explainable systems combine (a) multi-format resume parsing, (b) an ATS-style score with actionable tips, and (c) a ranked job list with matched and missing skills in a single, easily deployable application. This project fills that gap and documents a complete, tested implementation suitable for educational and small-organisation use.
+[350] 2.7 Summary
+[351] The review shows that dictionary-based extraction with alias normalization, TF-IDF with cosine similarity and hybrid content-based scoring are appropriate, well-understood techniques for the problem. Their transparency allows the system to explain every recommendation, which supports user trust.
+[352] CHAPTER THREE: SYSTEM ANALYSIS AND REQUIREMENTS
+[353] 3.1 Overview of the Existing System
+[354] Currently, job seekers write a resume in a word processor, search several portals or social media channels manually, and apply without feedback. Recruiters read resumes manually or use paid ATS software. The weaknesses of this manual process are the same as the problems in Section 1.2: time consumption, subjective evaluation, no skill-gap information and no transparency.
+[355] 3.2 Proposed System
+[356] The proposed system automates the process: the candidate uploads a resume, the system extracts and scores it, and then recommends jobs ranked by suitability together with an explanation. The administrator maintains the job database.
+[357] 3.3 Stakeholders and Actors
+[358] Actor
+[359] Description
+[360] Main interactions
+[361] Candidate (Job seeker)
+[362] A registered user who owns resumes
+[363] Register, login, upload resume, view analysis, view recommendations, save jobs
+[364] Administrator
+[365] A privileged user who manages job content
+[366] Login, create/update/delete jobs, view system data
+[367] System (Services)
+[368] Parser, analyzer and recommender modules
+[369] Process uploaded files and compute scores
+[370] 3.4 Functional Requirements
+[371] ID
+[372] Requirement
+[373] Priority
+[374] FR-01
+[375] The system shall allow a user to register with full name, email and password (min. 8 characters).
+[376] Must
+[377] FR-02
+[378] The system shall authenticate users by email/password and issue a time-limited JWT.
+[379] Must
+[380] FR-03
+[381] The system shall allow an authenticated candidate to upload a resume in PDF, DOCX or TXT format (max 5 MB).
+[382] Must
+[383] FR-04
+[384] The system shall extract the text from the uploaded file and reject unreadable or unsupported files with a clear message.
+[385] Must
+[386] FR-05
+[387] The system shall detect email, phone number and LinkedIn/GitHub links.
+[388] Must
+[389] FR-06
+[390] The system shall detect standard sections (summary, experience, education, skills, projects, certifications).
+[391] Must
+[392] FR-07
+[393] The system shall extract technical and soft skills using a taxonomy with aliases and group them by category.
+[394] Must
+[395] FR-08
+[396] The system shall extract education qualifications and estimate years of experience.
+[397] Should
+[398] FR-09
+[399] The system shall compute an ATS score (0-100) and list improvement suggestions.
+[400] Must
+[401] FR-10
+[402] The system shall store the resume and analysis and allow the owner to list, view and delete resumes.
+[403] Must
+[404] FR-11
+[405] The system shall recommend top-N jobs for a selected resume using the hybrid algorithm.
+[406] Must
+[407] FR-12
+[408] The system shall show for each recommendation the match score, matched skills and missing skills.
+[409] Must
+[410] FR-13
+[411] The administrator shall be able to create jobs with title, company, location, type, description, required skills and minimum experience.
+[412] Must
+[413] FR-14
+[414] Users shall be able to search jobs by title or company.
+[415] Should
+[416] FR-15
+[417] Users shall be able to save a job and view saved jobs.
+[418] Should
+[419] FR-16
+[420] Only the owner of a resume may access or delete it.
+[421] Must
+[422] 3.5 Non-Functional Requirements
+[423] Category
+[424] Requirement
+[425] Performance
+[426] Resume analysis of a 2-page file shall complete in under 3 seconds; recommendation for 1,000 jobs in under 2 seconds on a standard laptop.
+[427] Security
+[428] Passwords are salted and hashed (PBKDF2, 200,000 iterations); API access uses JWT bearer tokens; role-based authorization; input validation on all endpoints; file-size and type restrictions; CORS limited to trusted origins.
+[429] Reliability
+[430] The system shall return meaningful HTTP error codes (401, 403, 404, 409, 413, 415, 422) and not crash on malformed files.
+[431] Usability
+[432] A new user shall complete upload and view recommendations in at most three steps; the interface is responsive and accessible (labels, alerts).
+[433] Maintainability
+[434] Modular layered code (routers, services, models); automated tests; configuration through environment variables.
+[435] Portability
+[436] Runs on Windows, Linux and macOS; containerised with Docker.
+[437] Scalability
+[438] Stateless API allows horizontal scaling; the database can be moved from SQLite to PostgreSQL by changing one setting.
+[439] Privacy
+[440] A user can delete their resumes; resume data is not shared with other users.
+[441] 3.6 Use Case Model
+[442] Figure 3.1: Use case diagram of the system
+[443] 3.6.1 Use Case Descriptions
+[444] Field
+[445] UC-03: Upload and Analyze Resume
+[446] Actor
+[447] Candidate
+[448] Pre-condition
+[449] The candidate is logged in.
+[450] Main flow
+[451] 1. Candidate selects a PDF/DOCX/TXT file.
+[452] 2. System validates size and type.
+[453] 3. System extracts text.
+[454] 4. System extracts contact info, sections, skills, education and experience.
+[455] 5. System computes ATS score and suggestions.
+[456] 6. System stores the result and displays the report.
+[457] Alternative flows
+[458] A1: Unsupported type -> error 415.
+[459] A2: File larger than 5 MB -> error 413.
+[460] A3: No readable text (scanned image) -> error 422.
+[461] Post-condition
+[462] The resume and analysis are saved and linked to the candidate.
+[463] Field
+[464] UC-04: Get Job Recommendations
+[465] Actor
+[466] Candidate
+[467] Pre-condition
+[468] The candidate has at least one analyzed resume; jobs exist in the database.
+[469] Main flow
+[470] 1. Candidate selects a resume.
+[471] 2. System loads all jobs.
+[472] 3. System computes skill match, TF-IDF similarity and experience fit for each job.
+[473] 4. System ranks jobs by final score.
+[474] 5. System returns top-N with matched and missing skills.
+[475] Alternative flows
+[476] A1: Resume belongs to another user -> 404.
+[477] A2: No jobs available -> empty list.
+[478] Post-condition
+[479] Ranked recommendations are displayed; the candidate may save jobs.
+[480] Field
+[481] UC-06: Manage Jobs (Admin)
+[482] Actor
+[483] Administrator
+[484] Pre-condition
+[485] The administrator is logged in with role = admin.
+[486] Main flow
+[487] 1. Admin submits job details.
+[488] 2. System validates data and normalizes required skills to canonical names.
+[489] 3. System stores the job.
+[490] Alternative flows
+[491] A1: Non-admin user -> error 403.
+[492] Post-condition
+[493] The job appears in listings and recommendations.
+[494] 3.7 Risk Analysis
+[495] Risk
+[496] Probability
+[497] Impact
+[498] Mitigation
+[499] Resume layouts (columns, tables) break text extraction
+[500] High
+[501] Medium
+[502] Use pdfplumber and read DOCX tables; show clear error when text is too short
+[503] Skill dictionary misses new technologies
+[504] Medium
+[505] Medium
+[506] Taxonomy kept in a single file; easy to extend; admin extension planned
+[507] Scanned (image) resumes
+[508] Medium
+[509] Low
+[510] Documented limitation; OCR proposed as future work
+[511] Privacy and data leakage
+[512] Low
+[513] High
+[514] Owner-only access checks, hashing, JWT, no resume sharing
+[515] Schedule delays
+[516] Medium
+[517] Medium
+[518] Two-week sprints, MoSCoW prioritisation, weekly advisor meetings
+[519] CHAPTER FOUR: SYSTEM DESIGN
+[520] 4.1 Design Goals
+[521] Modularity: parsing, analysis and recommendation are independent services that can be tested and replaced separately.
+[522] Explainability: every score is the sum of understandable components.
+[523] Security by default: authentication, authorization and validation at the API boundary.
+[524] Simplicity of deployment: one configuration file and Docker support.
+[525] 4.2 System Architecture
+[526] The system follows a three-tier, layered architecture. The presentation tier is a React single page application. The application tier is a FastAPI service divided into routers (HTTP layer), services (business logic) and models (persistence). The data tier is a relational database accessed through SQLAlchemy ORM.
+[527] Figure 4.1: System architecture
+[528] 4.2.1 Layer Responsibilities
+[529] Layer / Module
+[530] Responsibility
+[531] React SPA
+[532] Login/registration forms, file upload, analysis report, recommendation cards, saved jobs
+[533] Routers (auth, resumes, jobs)
+[534] HTTP endpoints, request validation (Pydantic), authorization checks, HTTP error mapping
+[535] services/parser.py
+[536] Extract clean text from PDF, DOCX and TXT
+[537] services/skills.py
+[538] Skill taxonomy, alias lookup, regex-based skill extraction, category grouping
+[539] services/analyzer.py
+[540] Contact, sections, education, experience years and ATS score
+[541] services/recommender.py
+[542] Skill match, TF-IDF similarity, experience fit and ranking
+[543] security.py
+[544] Password hashing, JWT creation/verification, current-user and admin dependencies
+[545] models.py / database.py
+[546] ORM entities and database session management
+[547] 4.3 Processing Pipeline
+[548] Figure 4.2: Resume analysis and recommendation pipeline
+[549] 4.4 Algorithm Design
+[550] 4.4.1 Skill Extraction
+[551] The taxonomy contains 79 canonical skills in seven categories (programming languages, web and mobile, databases, data and AI, DevOps and cloud, engineering practices, soft skills) and 123 searchable terms including aliases (for example, "js" -> javascript, "postgres" -> postgresql, "sklearn" -> scikit-learn). All terms are compiled into one regular expression, sorted by length so that the longest phrase wins ("react native" is matched before "react"). Custom boundaries (?<![A-Za-z0-9+#.]) and (?![A-Za-z0-9+#]) are used instead of \b so that skills containing special characters such as C++, C# and Node.js are matched correctly without false positives.
+[552] 4.4.2 Experience Estimation
+[553] Experience is estimated from (a) explicit phrases such as "3 years of experience" and (b) date ranges such as "2019 - 2022" or "2021 - Present". Overlapping ranges are merged so concurrent jobs are not double counted. The final value is the larger of the two estimates.
+[554] 4.4.3 ATS Score Model
+[555] The ATS score is the sum of six weighted components with a maximum of 100 points:
+[556] Component
+[557] Max points
+[558] Rule
+[559] Contact information
+[560] 15
+[561] Email (6) + phone (5) + LinkedIn/GitHub link (4)
+[562] Standard sections
+[563] 25
+[564] Summary 3, Experience 6, Education 5, Skills 5, Projects 4, Certifications 2
+[565] Skill richness
+[566] 25
+[567] min(number of skills, 15) / 15 x 25
+[568] Resume length
+[569] 10
+[570] 300-900 words = 10; 150-299 or 901-1300 words = 5; otherwise 0
+[571] Quantified achievements
+[572] 15
+[573] min(number of metrics, 5) / 5 x 15 (e.g. 40%, 5000 users)
+[574] Action verbs
+[575] 10
+[576] min(distinct action verbs, 5) / 5 x 10
+[577] 4.4.4 Hybrid Recommendation Score
+[578] For a resume r and a job j, the final suitability score is:
+[579] Score(r, j) = 0.55 x SkillMatch + 0.30 x TextSim + 0.15 x ExpFit
+[580] SkillMatch = |Skills(r) intersect Required(j)| / |Required(j)| (coverage of the required skills).
+[581] TextSim = cosine similarity between the TF-IDF vector of the resume and the vector of the job (title repeated twice + description).
+[582] ExpFit = 1 if the candidate meets the minimum experience, otherwise candidate years / required years.
+[583] The weights give the highest importance to explicit skills, use text similarity to capture context that is not in the skill list, and use experience as a softer signal. The weights are defined as constants (W_SKILL, W_TEXT, W_EXP) and can be tuned. The result is multiplied by 100 and rounded to one decimal.
+[584] 4.4.5 Pseudocode
+[585] Algorithm 4.1: Hybrid recommendation
+[586] FUNCTION recommend(resume_text, candidate_skills, candidate_years, jobs, top_n)
+[587]     sims <- TFIDF_COSINE(resume_text, [job.title*2 + job.description for job in jobs])
+[588]     results <- []
+[589]     FOR EACH (job, sim) IN zip(jobs, sims)
+[590]         (s_score, matched, missing) <- SKILL_MATCH(candidate_skills, job.required_skills)
+[591]         e_score <- EXPERIENCE_FIT(candidate_years, job.min_experience)
+[592]         final   <- 0.55*s_score + 0.30*sim + 0.15*e_score
+[593]         results.append({job, final*100, matched, missing})
+[594]     SORT results BY score DESCENDING
+[595]     RETURN FIRST top_n OF results
+[596] 4.5 Database Design
+[597] Figure 4.3: Entity relationship diagram
+[598] 4.5.1 Data Dictionary
+[599] Table
+[600] Column
+[601] Type
+[602] Constraints / Description
+[603] users
+[604] id
+[605] INTEGER
+[606] Primary key
+[607] full_name
+[608] VARCHAR(120)
+[609] Required
+[610] email
+[611] VARCHAR(255)
+[612] Unique, indexed
+[613] password_hash
+[614] VARCHAR(255)
+[615] salt$PBKDF2 digest (hex)
+[616] role
+[617] VARCHAR(20)
+[618] candidate (default) or admin
+[619] resumes
+[620] id
+[621] INTEGER
+[622] Primary key
+[623] user_id
+[624] INTEGER
+[625] Foreign key -> users.id, indexed
+[626] filename
+[627] VARCHAR(255)
+[628] Original file name
+[629] raw_text
+[630] TEXT
+[631] Extracted resume text
+[632] skills / education
+[633] JSON
+[634] Lists extracted by the analyzer
+[635] experience_years
+[636] FLOAT
+[637] Estimated years
+[638] ats_score
+[639] FLOAT
+[640] 0-100
+[641] analysis
+[642] JSON
+[643] Full analysis report
+[644] jobs
+[645] id
+[646] INTEGER
+[647] Primary key
+[648] title, company, location, job_type
+[649] VARCHAR
+[650] Job descriptive fields
+[651] description
+[652] TEXT
+[653] Full job description
+[654] required_skills
+[655] JSON
+[656] List of canonical skills
+[657] min_experience
+[658] FLOAT
+[659] Years of experience required
+[660] saved_jobs
+[661] user_id, job_id
+[662] INTEGER
+[663] Foreign keys; unique pair (uq_user_job)
+[664] 4.6 REST API Design
+[665] Method
+[666] Endpoint
+[667] Access
+[668] Description
+[669] POST
+[670] /api/auth/register
+[671] Public
+[672] Create a candidate account (409 if email exists)
+[673] POST
+[674] /api/auth/login
+[675] Public
+[676] Form login; returns JWT access token
+[677] GET
+[678] /api/auth/me
+[679] User
+[680] Current user profile
+[681] POST
+[682] /api/resumes/upload
+[683] User
+[684] Upload and analyze a resume (multipart)
+[685] GET
+[686] /api/resumes
+[687] User
+[688] List own resumes
+[689] GET
+[690] /api/resumes/{id}
+[691] Owner
+[692] Get one resume with analysis
+[693] DELETE
+[694] /api/resumes/{id}
+[695] Owner
+[696] Delete a resume
+[697] POST
+[698] /api/jobs
+[699] Admin
+[700] Create a job
+[701] GET
+[702] /api/jobs?q=&skip=&limit=
+[703] Public
+[704] Search / list jobs
+[705] GET
+[706] /api/jobs/recommendations/{resume_id}?top_n=
+[707] Owner
+[708] Ranked recommendations
+[709] POST
+[710] /api/jobs/{id}/save
+[711] User
+[712] Save a job
+[713] GET
+[714] /api/jobs/saved/me
+[715] User
+[716] List saved jobs
+[717] GET
+[718] /api/health
+[719] Public
+[720] Health check
+[721] 4.7 Security Design
+[722] Password storage: salted PBKDF2-HMAC-SHA256 with 200,000 iterations and constant-time comparison (hmac.compare_digest).
+[723] Authentication: short-lived JWT (60 minutes) sent in the Authorization: Bearer header.
+[724] Authorization: get_current_user and require_admin dependencies; ownership checks on every resume access.
+[725] Input validation: Pydantic schemas (email format, password length), file extension and size checks.
+[726] Injection protection: SQLAlchemy parameterised queries; no raw SQL.
+[727] CORS: only configured origins are accepted.
+[728] Secrets: the signing key is read from environment variables and must be changed in production.
+[729] 4.8 User Interface Design
+[730] The interface is a single page with four areas: (1) sign-in / registration card, (2) upload card, (3) analysis report with a colour-coded ATS score (green 75+, amber 50-74, red below 50), skill chips grouped by category and improvement suggestions, and (4) recommendation cards that show the percentage match, the matched skills, the skills to learn and a Save button. Error messages are shown in elements with role="alert" for accessibility.
+[731] 4.9 Project Folder Structure
+[732] Listing 4.1: Project structure
+[733] resume-analyzer/
+[734] ├── docker-compose.yml
+[735] ├── backend/
+[736] │   ├── Dockerfile
+[737] │   ├── requirements.txt
+[738] │   ├── seed_jobs.py
+[739] │   ├── app/
+[740] │   │   ├── main.py            # FastAPI application
+[741] │   │   ├── config.py          # settings (.env)
+[742] │   │   ├── database.py        # engine, session, Base
+[743] │   │   ├── models.py          # ORM models
+[744] │   │   ├── schemas.py         # Pydantic schemas
+[745] │   │   ├── security.py        # hashing + JWT
+[746] │   │   ├── routers/
+[747] │   │   │   ├── auth.py
+[748] │   │   │   ├── resumes.py
+[749] │   │   │   └── jobs.py
+[750] │   │   └── services/
+[751] │   │       ├── parser.py
+[752] │   │       ├── skills.py
+[753] │   │       ├── analyzer.py
+[754] │   │       └── recommender.py
+[755] │   └── tests/
+[756] │       ├── conftest.py
+[757] │       ├── test_services.py
+[758] │       └── test_api.py
+[759] └── frontend/
+[760]     └── src/
+[761]         ├── api.js
+[762]         ├── App.jsx
+[763]         ├── UploadResume.jsx
+[764]         ├── AnalysisReport.jsx
+[765]         └── Recommendations.jsx
+[766] CHAPTER FIVE: IMPLEMENTATION
+[767] 5.1 Development Environment
+[768] Item
+[769] Version / Tool
+[770] Operating system
+[771] Windows 10/11, Ubuntu 22.04/24.04 or macOS
+[772] Python
+[773] 3.11 or newer (developed with 3.12)
+[774] Node.js
+[775] 20 LTS (front end)
+[776] IDE
+[777] Visual Studio Code with Python and ESLint extensions
+[778] Version control
+[779] Git and GitHub
+[780] API testing
+[781] Swagger UI (built into FastAPI at /docs) and Postman
+[782] 5.2 Back-End Setup
+[783] Create a virtual environment, install the dependencies and start the server:
+[784] Terminal
+[785] cd backend
+[786] python -m venv venv
+[787] venv\Scripts\activate          # Windows   (Linux/macOS: source venv/bin/activate)
+[788] pip install -r requirements.txt
+[789] python seed_jobs.py            # creates admin user and 8 sample jobs
+[790] uvicorn app.main:app --reload  # http://localhost:8000/docs
+[791] backend/requirements.txt
+[792] fastapi==0.115.0
+[793] uvicorn[standard]==0.30.6
+[794] sqlalchemy==2.0.35
+[795] pydantic==2.9.2
+[796] pydantic-settings==2.5.2
+[797] pydantic[email]==2.9.2
+[798] python-multipart==0.0.9
+[799] PyJWT==2.9.0
+[800] pdfplumber==0.11.4
+[801] python-docx==1.1.2
+[802] scikit-learn==1.5.2
+[803] numpy==2.1.1
+[804] pytest==8.3.3
+[805] httpx==0.27.2
+[806] 5.3 Core Configuration and Database Layer
+[807] Settings are loaded with pydantic-settings from environment variables or a .env file, so no secrets are hard-coded. The database module creates the SQLAlchemy engine (with the SQLite-specific check_same_thread option only when needed), a session factory and the get_db dependency that always closes the session.
+[808] backend/app/config.py
+[809] """Application configuration loaded from environment variables / .env file."""
+[810] from pydantic_settings import BaseSettings, SettingsConfigDict
+[811]  
+[812]  
+[813] class Settings(BaseSettings):
+[814]     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+[815]  
+[816]     database_url: str = "sqlite:///./resume_analyzer.db"
+[817]     secret_key: str = "change-me-in-production"
+[818]     algorithm: str = "HS256"
+[819]     access_token_expire_minutes: int = 60
+[820]     upload_dir: str = "uploads"
+[821]     max_upload_mb: int = 5
+[822]     allowed_origins: list[str] = ["http://localhost:5173"]
+[823]  
+[824]  
+[825] settings = Settings()
+[826] backend/app/database.py
+[827] """SQLAlchemy engine, session factory and declarative base."""
+[828] from sqlalchemy import create_engine
+[829] from sqlalchemy.orm import DeclarativeBase, sessionmaker
+[830]  
+[831] from .config import settings
+[832]  
+[833] connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
+[834] engine = create_engine(settings.database_url, connect_args=connect_args)
+[835] SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+[836]  
+[837]  
+[838] class Base(DeclarativeBase):
+[839]     pass
+[840]  
+[841]  
+[842] def get_db():
+[843]     """FastAPI dependency that yields a database session and always closes it."""
+[844]     db = SessionLocal()
+[845]     try:
+[846]         yield db
+[847]     finally:
+[848]         db.close()
+[849] 5.4 Data Models and Schemas
+[850] Four ORM models implement the ERD. The JSON column type stores lists of skills and the full analysis without additional tables, which keeps the design simple and works on both SQLite and PostgreSQL. Pydantic schemas validate inputs and shape outputs (the from_attributes option converts ORM objects into responses).
+[851] backend/app/models.py
+[852] """ORM models: User, Resume, Job and SavedJob."""
+[853] from datetime import datetime
+[854]  
+[855] from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+[856] from sqlalchemy.orm import Mapped, mapped_column, relationship
+[857]  
+[858] from .database import Base
+[859]  
+[860]  
+[861] class User(Base):
+[862]     __tablename__ = "users"
+[863]  
+[864]     id: Mapped[int] = mapped_column(primary_key=True)
+[865]     full_name: Mapped[str] = mapped_column(String(120))
+[866]     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+[867]     password_hash: Mapped[str] = mapped_column(String(255))
+[868]     role: Mapped[str] = mapped_column(String(20), default="candidate")  # candidate | admin
+[869]     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+[870]  
+[871]     resumes: Mapped[list["Resume"]] = relationship(back_populates="owner", cascade="all, delete")
+[872]  
+[873]  
+[874] class Resume(Base):
+[875]     __tablename__ = "resumes"
+[876]  
+[877]     id: Mapped[int] = mapped_column(primary_key=True)
+[878]     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+[879]     filename: Mapped[str] = mapped_column(String(255))
+[880]     raw_text: Mapped[str] = mapped_column(Text)
+[881]     skills: Mapped[list] = mapped_column(JSON, default=list)
+[882]     education: Mapped[list] = mapped_column(JSON, default=list)
+[883]     experience_years: Mapped[float] = mapped_column(Float, default=0.0)
+[884]     ats_score: Mapped[float] = mapped_column(Float, default=0.0)
+[885]     analysis: Mapped[dict] = mapped_column(JSON, default=dict)
+[886]     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+[887]  
+[888]     owner: Mapped["User"] = relationship(back_populates="resumes")
+[889]  
+[890]  
+[891] class Job(Base):
+[892]     __tablename__ = "jobs"
+[893]  
+[894]     id: Mapped[int] = mapped_column(primary_key=True)
+[895]     title: Mapped[str] = mapped_column(String(200), index=True)
+[896]     company: Mapped[str] = mapped_column(String(200))
+[897]     location: Mapped[str] = mapped_column(String(200), default="Remote")
+[898]     job_type: Mapped[str] = mapped_column(String(50), default="Full-time")
+[899]     description: Mapped[str] = mapped_column(Text)
+[900]     required_skills: Mapped[list] = mapped_column(JSON, default=list)
+[901]     min_experience: Mapped[float] = mapped_column(Float, default=0.0)
+[902]     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+[903]  
+[904]  
+[905] class SavedJob(Base):
+[906]     __tablename__ = "saved_jobs"
+[907]     __table_args__ = (UniqueConstraint("user_id", "job_id", name="uq_user_job"),)
+[908]  
+[909]     id: Mapped[int] = mapped_column(primary_key=True)
+[910]     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+[911]     job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), index=True)
+[912]     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+[913] backend/app/schemas.py
+[914] """Pydantic request / response schemas."""
+[915] from datetime import datetime
+[916]  
+[917] from pydantic import BaseModel, ConfigDict, EmailStr, Field
+[918]  
+[919]  
+[920] class UserCreate(BaseModel):
+[921]     full_name: str = Field(min_length=2, max_length=120)
+[922]     email: EmailStr
+[923]     password: str = Field(min_length=8, max_length=128)
+[924]  
+[925]  
+[926] class UserOut(BaseModel):
+[927]     model_config = ConfigDict(from_attributes=True)
+[928]     id: int
+[929]     full_name: str
+[930]     email: EmailStr
+[931]     role: str
+[932]  
+[933]  
+[934] class Token(BaseModel):
+[935]     access_token: str
+[936]     token_type: str = "bearer"
+[937]  
+[938]  
+[939] class ResumeOut(BaseModel):
+[940]     model_config = ConfigDict(from_attributes=True)
+[941]     id: int
+[942]     filename: str
+[943]     skills: list[str]
+[944]     education: list[str]
+[945]     experience_years: float
+[946]     ats_score: float
+[947]     analysis: dict
+[948]     created_at: datetime
+[949]  
+[950]  
+[951] class JobCreate(BaseModel):
+[952]     title: str
+[953]     company: str
+[954]     location: str = "Remote"
+[955]     job_type: str = "Full-time"
+[956]     description: str
+[957]     required_skills: list[str] = []
+[958]     min_experience: float = 0.0
+[959]  
+[960]  
+[961] class JobOut(JobCreate):
+[962]     model_config = ConfigDict(from_attributes=True)
+[963]     id: int
+[964]  
+[965]  
+[966] class Recommendation(BaseModel):
+[967]     job: JobOut
+[968]     score: float
+[969]     skill_match: float
+[970]     text_similarity: float
+[971]     experience_fit: float
+[972]     matched_skills: list[str]
+[973]     missing_skills: list[str]
+[974] 5.5 Security Module
+[975] Passwords are stored as salt$digest. Verification recomputes the digest with the stored salt and compares in constant time to avoid timing attacks. get_current_user decodes the JWT, loads the user and raises 401 for any invalid token; require_admin adds the role check.
+[976] backend/app/security.py
+[977] """Password hashing (PBKDF2-HMAC-SHA256) and JWT helpers."""
+[978] import hashlib
+[979] import hmac
+[980] import os
+[981] from datetime import datetime, timedelta, timezone
+[982]  
+[983] import jwt
+[984] from fastapi import Depends, HTTPException, status
+[985] from fastapi.security import OAuth2PasswordBearer
+[986] from sqlalchemy.orm import Session
+[987]  
+[988] from .config import settings
+[989] from .database import get_db
+[990] from .models import User
+[991]  
+[992] ITERATIONS = 200_000
+[993] oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+[994]  
+[995]  
+[996] def hash_password(password: str) -> str:
+[997]     salt = os.urandom(16)
+[998]     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, ITERATIONS)
+[999]     return f"{salt.hex()}${digest.hex()}"
+[1000]  
+[1001]  
+[1002] def verify_password(password: str, stored: str) -> bool:
+[1003]     salt_hex, digest_hex = stored.split("$")
+[1004]     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt_hex), ITERATIONS)
+[1005]     return hmac.compare_digest(digest.hex(), digest_hex)
+[1006]  
+[1007]  
+[1008] def create_access_token(subject: str) -> str:
+[1009]     expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
+[1010]     payload = {"sub": subject, "exp": expire}
+[1011]     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
+[1012]  
+[1013]  
+[1014] def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+[1015]     credentials_error = HTTPException(
+[1016]         status_code=status.HTTP_401_UNAUTHORIZED,
+[1017]         detail="Could not validate credentials",
+[1018]         headers={"WWW-Authenticate": "Bearer"},
+[1019]     )
+[1020]     try:
+[1021]         payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+[1022]         user_id = int(payload["sub"])
+[1023]     except (jwt.PyJWTError, KeyError, ValueError):
+[1024]         raise credentials_error
+[1025]     user = db.get(User, user_id)
+[1026]     if user is None:
+[1027]         raise credentials_error
+[1028]     return user
+[1029]  
+[1030]  
+[1031] def require_admin(user: User = Depends(get_current_user)) -> User:
+[1032]     if user.role != "admin":
+[1033]         raise HTTPException(status_code=403, detail="Admin privileges required")
+[1034]     return user
+[1035] 5.6 Resume Parser Service
+[1036] The parser converts files to clean text. PDFs are read page by page with pdfplumber; DOCX files are read paragraph by paragraph and also cell by cell, because many resume templates use tables for layout. Whitespace is normalised so later regular expressions behave consistently.
+[1037] backend/app/services/parser.py
+[1038] """Text extraction from uploaded resume files (PDF, DOCX, TXT)."""
+[1039] import io
+[1040] import re
+[1041]  
+[1042] import pdfplumber
+[1043] from docx import Document
+[1044]  
+[1045] SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt"}
+[1046]  
+[1047]  
+[1048] class UnsupportedFileError(ValueError):
+[1049]     """Raised when the uploaded file type is not supported."""
+[1050]  
+[1051]  
+[1052] def _clean(text: str) -> str:
+[1053]     text = text.replace("\x00", " ")
+[1054]     text = re.sub(r"[ \t]+", " ", text)          # collapse spaces
+[1055]     text = re.sub(r"\n{3,}", "\n\n", text)       # collapse blank lines
+[1056]     return text.strip()
+[1057]  
+[1058]  
+[1059] def extract_text_from_pdf(data: bytes) -> str:
+[1060]     pages = []
+[1061]     with pdfplumber.open(io.BytesIO(data)) as pdf:
+[1062]         for page in pdf.pages:
+[1063]             pages.append(page.extract_text() or "")
+[1064]     return _clean("\n".join(pages))
+[1065]  
+[1066]  
+[1067] def extract_text_from_docx(data: bytes) -> str:
+[1068]     doc = Document(io.BytesIO(data))
+[1069]     parts = [p.text for p in doc.paragraphs]
+[1070]     for table in doc.tables:                      # resumes often use tables for layout
+[1071]         for row in table.rows:
+[1072]             parts.extend(cell.text for cell in row.cells)
+[1073]     return _clean("\n".join(parts))
+[1074]  
+[1075]  
+[1076] def extract_text(filename: str, data: bytes) -> str:
+[1077]     name = filename.lower()
+[1078]     if name.endswith(".pdf"):
+[1079]         return extract_text_from_pdf(data)
+[1080]     if name.endswith(".docx"):
+[1081]         return extract_text_from_docx(data)
+[1082]     if name.endswith(".txt"):
+[1083]         return _clean(data.decode("utf-8", errors="ignore"))
+[1084]     raise UnsupportedFileError(f"Unsupported file type. Allowed: {sorted(SUPPORTED_EXTENSIONS)}")
+[1085] 5.7 Skill Extraction Service
+[1086] The taxonomy maps canonical skills to aliases. A single compiled regular expression is built from all terms, longest first. The normalize function is shared with the recommender and the job-creation endpoint so that "ReactJS", "react.js" and "React" are treated as the same skill everywhere.
+[1087] backend/app/services/skills.py
+[1088] """Skill taxonomy and dictionary-based skill extraction."""
+[1089] import re
+[1090]  
+[1091] # category -> {canonical skill: [aliases]}
+[1092] SKILL_TAXONOMY: dict[str, dict[str, list[str]]] = {
+[1093]     "Programming Languages": {
+[1094]         "python": [], "java": [], "javascript": ["js", "ecmascript"], "typescript": ["ts"],
+[1095]         "c++": ["cpp"], "c#": ["csharp", "c sharp"], "php": [], "go": ["golang"],
+[1096]         "kotlin": [], "swift": [], "dart": [], "ruby": [], "rust": [], "sql": [],
+[1097]     },
+[1098]     "Web & Mobile": {
+[1099]         "html": ["html5"], "css": ["css3"], "react": ["reactjs", "react.js"],
+[1100]         "angular": ["angularjs"], "vue": ["vuejs", "vue.js"], "node.js": ["nodejs", "node"],
+[1101]         "express": ["expressjs"], "django": [], "flask": [], "fastapi": [],
+[1102]         "spring boot": ["springboot", "spring"], "laravel": [], "flutter": [],
+[1103]         "react native": [], "android": [], "tailwind css": ["tailwind"],
+[1104]     },
+[1105]     "Databases": {
+[1106]         "mysql": [], "postgresql": ["postgres"], "mongodb": ["mongo"], "sqlite": [],
+[1107]         "redis": [], "oracle": [], "firebase": [], "elasticsearch": [],
+[1108]     },
+[1109]     "Data & AI": {
+[1110]         "machine learning": ["ml"], "deep learning": [], "nlp": ["natural language processing"],
+[1111]         "pandas": [], "numpy": [], "scikit-learn": ["sklearn"], "tensorflow": [],
+[1112]         "pytorch": [], "data analysis": [], "power bi": ["powerbi"], "tableau": [],
+[1113]         "computer vision": [],
+[1114]     },
+[1115]     "DevOps & Cloud": {
+[1116]         "git": [], "github": [], "docker": [], "kubernetes": ["k8s"], "aws": ["amazon web services"],
+[1117]         "azure": [], "google cloud": ["gcp"], "linux": [], "ci/cd": ["cicd", "continuous integration"],
+[1118]         "jenkins": [], "nginx": [], "terraform": [],
+[1119]     },
+[1120]     "Engineering Practices": {
+[1121]         "rest api": ["restful", "rest apis", "restful api"], "graphql": [],
+[1122]         "microservices": [], "agile": [], "scrum": [], "unit testing": ["pytest", "junit", "jest"],
+[1123]         "oop": ["object oriented programming", "object-oriented"], "data structures": [],
+[1124]         "algorithms": [], "uml": [], "software testing": ["qa", "quality assurance"],
+[1125]     },
+[1126]     "Soft Skills": {
+[1127]         "communication": [], "teamwork": ["team work", "collaboration"],
+[1128]         "leadership": [], "problem solving": ["problem-solving"],
+[1129]         "time management": [], "critical thinking": [],
+[1130]     },
+[1131] }
+[1132]  
+[1133] # alias (lower-case) -> (canonical, category)
+[1134] _LOOKUP: dict[str, tuple[str, str]] = {}
+[1135] for _category, _skills in SKILL_TAXONOMY.items():
+[1136]     for _canonical, _aliases in _skills.items():
+[1137]         for _term in [_canonical, *_aliases]:
+[1138]             _LOOKUP[_term.lower()] = (_canonical, _category)
+[1139]  
+[1140] # Longest terms first so "react native" wins over "react".
+[1141] _TERMS = sorted(_LOOKUP, key=len, reverse=True)
+[1142] _PATTERN = re.compile(
+[1143]     r"(?<![A-Za-z0-9+#.])(" + "|".join(re.escape(t) for t in _TERMS) + r")(?![A-Za-z0-9+#])",
+[1144]     re.IGNORECASE,
+[1145] )
+[1146]  
+[1147]  
+[1148] def extract_skills(text: str) -> list[str]:
+[1149]     """Return a sorted list of canonical skills found in *text*."""
+[1150]     found = set()
+[1151]     for match in _PATTERN.finditer(text):
+[1152]         found.add(_LOOKUP[match.group(1).lower()][0])
+[1153]     return sorted(found)
+[1154]  
+[1155]  
+[1156] def group_by_category(skills: list[str]) -> dict[str, list[str]]:
+[1157]     grouped: dict[str, list[str]] = {}
+[1158]     for skill in skills:
+[1159]         category = _LOOKUP.get(skill.lower(), (skill, "Other"))[1]
+[1160]         grouped.setdefault(category, []).append(skill)
+[1161]     return grouped
+[1162]  
+[1163]  
+[1164] def normalize(skill: str) -> str:
+[1165]     """Map any alias to its canonical form (unknown skills are lower-cased)."""
+[1166]     return _LOOKUP.get(skill.strip().lower(), (skill.strip().lower(), ""))[0]
+[1167] 5.8 Resume Analyzer Service
+[1168] analyze_resume orchestrates the analysis: contact extraction, section detection, skill and education extraction, experience estimation and ATS scoring. It returns a plain dictionary that is stored as JSON and sent directly to the front end.
+[1169] backend/app/services/analyzer.py
+[1170] """Resume analysis: contact info, sections, education, experience and ATS score."""
+[1171] import re
+[1172] from datetime import date
+[1173]  
+[1174] from .skills import extract_skills, group_by_category
+[1175]  
+[1176] EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+[1177] PHONE_RE = re.compile(r"(\+?\d[\d\s().-]{8,}\d)")
+[1178] LINK_RE = re.compile(r"(linkedin\.com/[\w\-/]+|github\.com/[\w\-/]+)", re.IGNORECASE)
+[1179]  
+[1180] SECTION_KEYWORDS = {
+[1181]     "summary": ["summary", "profile", "objective", "about me"],
+[1182]     "experience": ["experience", "employment", "work history", "internship"],
+[1183]     "education": ["education", "academic", "qualification"],
+[1184]     "skills": ["skills", "technologies", "technical skills", "competencies"],
+[1185]     "projects": ["projects", "personal projects", "academic projects"],
+[1186]     "certifications": ["certifications", "certificates", "courses", "training"],
+[1187] }
+[1188]  
+[1189] DEGREE_RE = re.compile(
+[1190]     r"\b(ph\.?d|doctorate|master(?:'s)?|msc|m\.sc|mba|bachelor(?:'s)?|bsc|b\.sc|"
+[1191]     r"b\.eng|diploma|associate degree)\b[^\n]{0,80}",
+[1192]     re.IGNORECASE,
+[1193] )
+[1194]  
+[1195] ACTION_VERBS = {
+[1196]     "developed", "designed", "implemented", "built", "led", "created", "optimized",
+[1197]     "improved", "managed", "deployed", "automated", "analyzed", "engineered",
+[1198]     "architected", "launched", "reduced", "increased", "integrated", "tested",
+[1199] }
+[1200]  
+[1201] YEARS_RE = re.compile(r"(\d{1,2})\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:professional\s+)?experience", re.I)
+[1202] RANGE_RE = re.compile(
+[1203]     r"((?:19|20)\d{2})\s*(?:-|–|—|to)\s*((?:19|20)\d{2}|present|current|now)", re.IGNORECASE
+[1204] )
+[1205] METRIC_RE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:%|percent|k\b|ms\b|users|clients|projects|x\b)", re.I)
+[1206]  
+[1207]  
+[1208] def extract_contact(text: str) -> dict:
+[1209]     email = EMAIL_RE.search(text)
+[1210]     phone = PHONE_RE.search(text)
+[1211]     return {
+[1212]         "email": email.group(0) if email else None,
+[1213]         "phone": phone.group(0).strip() if phone else None,
+[1214]         "links": sorted(set(m.group(0) for m in LINK_RE.finditer(text))),
+[1215]     }
+[1216]  
+[1217]  
+[1218] def detect_sections(text: str) -> dict[str, bool]:
+[1219]     lowered = text.lower()
+[1220]     found = {}
+[1221]     for section, keywords in SECTION_KEYWORDS.items():
+[1222]         found[section] = any(
+[1223]             re.search(rf"^\s*{re.escape(k)}\b", lowered, re.MULTILINE) for k in keywords
+[1224]         )
+[1225]     return found
+[1226]  
+[1227]  
+[1228] def extract_education(text: str) -> list[str]:
+[1229]     seen, results = set(), []
+[1230]     for match in DEGREE_RE.finditer(text):
+[1231]         line = re.sub(r"\s+", " ", match.group(0)).strip(" ,.;-")
+[1232]         if line.lower() not in seen:
+[1233]             seen.add(line.lower())
+[1234]             results.append(line)
+[1235]     return results[:5]
+[1236]  
+[1237]  
+[1238] def estimate_experience_years(text: str) -> float:
+[1239]     """Combine explicit statements ('3 years of experience') with date ranges."""
+[1240]     explicit = [int(m.group(1)) for m in YEARS_RE.finditer(text)]
+[1241]     this_year = date.today().year
+[1242]     spans = []
+[1243]     for start, end in RANGE_RE.findall(text):
+[1244]         s = int(start)
+[1245]         e = this_year if end.lower() in {"present", "current", "now"} else int(end)
+[1246]         if 0 <= e - s <= 40:
+[1247]             spans.append((s, e))
+[1248]     # merge overlapping ranges so concurrent jobs are not double counted
+[1249]     spans.sort()
+[1250]     merged: list[list[int]] = []
+[1251]     for s, e in spans:
+[1252]         if merged and s <= merged[-1][1]:
+[1253]             merged[-1][1] = max(merged[-1][1], e)
+[1254]         else:
+[1255]             merged.append([s, e])
+[1256]     from_ranges = float(sum(e - s for s, e in merged))
+[1257]     return float(max([from_ranges, *explicit], default=0.0))
+[1258]  
+[1259]  
+[1260] def calculate_ats_score(text: str, contact: dict, sections: dict, skills: list[str]) -> tuple[float, list[str]]:
+[1261]     """Return (score 0-100, list of improvement suggestions)."""
+[1262]     score, tips = 0.0, []
+[1263]  
+[1264]     # 1. Contact information (15)
+[1265]     contact_points = (6 if contact["email"] else 0) + (5 if contact["phone"] else 0) + (4 if contact["links"] else 0)
+[1266]     score += contact_points
+[1267]     if not contact["email"]:
+[1268]         tips.append("Add a professional email address.")
+[1269]     if not contact["phone"]:
+[1270]         tips.append("Add a reachable phone number.")
+[1271]     if not contact["links"]:
+[1272]         tips.append("Include your LinkedIn or GitHub profile link.")
+[1273]  
+[1274]     # 2. Standard sections (25)
+[1275]     weights = {"summary": 3, "experience": 6, "education": 5, "skills": 5, "projects": 4, "certifications": 2}
+[1276]     for name, weight in weights.items():
+[1277]         if sections.get(name):
+[1278]             score += weight
+[1279]         else:
+[1280]             tips.append(f"Add a clear '{name.title()}' section heading.")
+[1281]  
+[1282]     # 3. Skill richness (25)
+[1283]     score += min(len(skills), 15) / 15 * 25
+[1284]     if len(skills) < 8:
+[1285]         tips.append("List more relevant technical skills (aim for 10-15).")
+[1286]  
+[1287]     # 4. Length (10) - ideal 300-900 words
+[1288]     words = len(text.split())
+[1289]     if 300 <= words <= 900:
+[1290]         score += 10
+[1291]     elif 150 <= words < 300 or 900 < words <= 1300:
+[1292]         score += 5
+[1293]         tips.append("Adjust resume length to roughly one or two pages (300-900 words).")
+[1294]     else:
+[1295]         tips.append("Resume length is far from the recommended 300-900 words.")
+[1296]  
+[1297]     # 5. Quantified achievements (15)
+[1298]     metrics = len(METRIC_RE.findall(text))
+[1299]     score += min(metrics, 5) / 5 * 15
+[1300]     if metrics < 3:
+[1301]         tips.append("Quantify achievements (e.g. 'reduced load time by 40%').")
+[1302]  
+[1303]     # 6. Action verbs (10)
+[1304]     verbs = {w for w in re.findall(r"[a-z]+", text.lower()) if w in ACTION_VERBS}
+[1305]     score += min(len(verbs), 5) / 5 * 10
+[1306]     if len(verbs) < 4:
+[1307]         tips.append("Start bullet points with strong action verbs (developed, implemented, optimized).")
+[1308]  
+[1309]     return round(min(score, 100.0), 1), tips
+[1310]  
+[1311]  
+[1312] def analyze_resume(text: str) -> dict:
+[1313]     """Run the complete analysis pipeline and return a JSON-serialisable dict."""
+[1314]     contact = extract_contact(text)
+[1315]     sections = detect_sections(text)
+[1316]     skills = extract_skills(text)
+[1317]     education = extract_education(text)
+[1318]     experience = estimate_experience_years(text)
+[1319]     ats_score, suggestions = calculate_ats_score(text, contact, sections, skills)
+[1320]     return {
+[1321]         "contact": contact,
+[1322]         "sections": sections,
+[1323]         "skills": skills,
+[1324]         "skills_by_category": group_by_category(skills),
+[1325]         "education": education,
+[1326]         "experience_years": experience,
+[1327]         "word_count": len(text.split()),
+[1328]         "ats_score": ats_score,
+[1329]         "suggestions": suggestions,
+[1330]     }
+[1331] 5.9 Job Recommender Service
+[1332] The recommender builds one TF-IDF matrix for the resume and all jobs, computes cosine similarities in a single vectorised call, combines them with the skill and experience scores and sorts the result. Returning matched and missing skills makes each recommendation explainable.
+[1333] backend/app/services/recommender.py
+[1334] """Hybrid job recommendation engine (skills + TF-IDF + experience)."""
+[1335] from dataclasses import dataclass
+[1336]  
+[1337] from sklearn.feature_extraction.text import TfidfVectorizer
+[1338] from sklearn.metrics.pairwise import cosine_similarity
+[1339]  
+[1340] from .skills import normalize
+[1341]  
+[1342] W_SKILL, W_TEXT, W_EXP = 0.55, 0.30, 0.15
+[1343]  
+[1344]  
+[1345] @dataclass
+[1346] class JobLike:
+[1347]     id: int
+[1348]     title: str
+[1349]     description: str
+[1350]     required_skills: list
+[1351]     min_experience: float
+[1352]  
+[1353]  
+[1354] def skill_match(candidate_skills: list[str], required: list[str]) -> tuple[float, list[str], list[str]]:
+[1355]     cand = {normalize(s) for s in candidate_skills}
+[1356]     req = {normalize(s) for s in required}
+[1357]     if not req:
+[1358]         return 0.0, [], []
+[1359]     matched = sorted(cand & req)
+[1360]     missing = sorted(req - cand)
+[1361]     return len(matched) / len(req), matched, missing
+[1362]  
+[1363]  
+[1364] def experience_fit(candidate_years: float, required_years: float) -> float:
+[1365]     """1.0 if the candidate meets the requirement, decays linearly otherwise."""
+[1366]     if required_years <= 0 or candidate_years >= required_years:
+[1367]         return 1.0
+[1368]     return max(0.0, candidate_years / required_years)
+[1369]  
+[1370]  
+[1371] def text_similarities(resume_text: str, jobs: list[JobLike]) -> list[float]:
+[1372]     """Cosine similarity between the resume and every job description."""
+[1373]     if not jobs:
+[1374]         return []
+[1375]     corpus = [resume_text] + [f"{j.title} {j.title} {j.description}" for j in jobs]
+[1376]     vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), sublinear_tf=True, max_features=20000)
+[1377]     matrix = vectorizer.fit_transform(corpus)
+[1378]     return cosine_similarity(matrix[0:1], matrix[1:]).flatten().tolist()
+[1379]  
+[1380]  
+[1381] def recommend(resume_text: str, candidate_skills: list[str], candidate_years: float,
+[1382]               jobs: list[JobLike], top_n: int = 10) -> list[dict]:
+[1383]     sims = text_similarities(resume_text, jobs)
+[1384]     results = []
+[1385]     for job, sim in zip(jobs, sims):
+[1386]         s_score, matched, missing = skill_match(candidate_skills, job.required_skills)
+[1387]         e_score = experience_fit(candidate_years, job.min_experience)
+[1388]         final = W_SKILL * s_score + W_TEXT * sim + W_EXP * e_score
+[1389]         results.append({
+[1390]             "job": job,
+[1391]             "score": round(final * 100, 1),
+[1392]             "skill_match": round(s_score * 100, 1),
+[1393]             "text_similarity": round(sim * 100, 1),
+[1394]             "experience_fit": round(e_score * 100, 1),
+[1395]             "matched_skills": matched,
+[1396]             "missing_skills": missing,
+[1397]         })
+[1398]     results.sort(key=lambda r: r["score"], reverse=True)
+[1399]     return results[:top_n]
+[1400] 5.10 API Routers
+[1401] 5.10.1 Authentication Router
+[1402] backend/app/routers/auth.py
+[1403] """Registration and login endpoints."""
+[1404] from fastapi import APIRouter, Depends, HTTPException, status
+[1405] from fastapi.security import OAuth2PasswordRequestForm
+[1406] from sqlalchemy import select
+[1407] from sqlalchemy.orm import Session
+[1408]  
+[1409] from ..database import get_db
+[1410] from ..models import User
+[1411] from ..schemas import Token, UserCreate, UserOut
+[1412] from ..security import create_access_token, get_current_user, hash_password, verify_password
+[1413]  
+[1414] router = APIRouter(prefix="/api/auth", tags=["auth"])
+[1415]  
+[1416]  
+[1417] @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+[1418] def register(payload: UserCreate, db: Session = Depends(get_db)):
+[1419]     if db.scalar(select(User).where(User.email == payload.email)):
+[1420]         raise HTTPException(status_code=409, detail="Email already registered")
+[1421]     user = User(full_name=payload.full_name, email=payload.email,
+[1422]                 password_hash=hash_password(payload.password))
+[1423]     db.add(user)
+[1424]     db.commit()
+[1425]     db.refresh(user)
+[1426]     return user
+[1427]  
+[1428]  
+[1429] @router.post("/login", response_model=Token)
+[1430] def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+[1431]     user = db.scalar(select(User).where(User.email == form.username))
+[1432]     if not user or not verify_password(form.password, user.password_hash):
+[1433]         raise HTTPException(status_code=401, detail="Incorrect email or password")
+[1434]     return Token(access_token=create_access_token(str(user.id)))
+[1435]  
+[1436]  
+[1437] @router.get("/me", response_model=UserOut)
+[1438] def me(user: User = Depends(get_current_user)):
+[1439]     return user
+[1440] 5.10.2 Resume Router
+[1441] The upload endpoint enforces the size limit, maps parsing errors to proper HTTP status codes (415 unsupported type, 422 unreadable or too little text, 413 too large) and stores both the extracted text and the analysis.
+[1442] backend/app/routers/resumes.py
+[1443] """Resume upload, analysis and retrieval endpoints."""
+[1444] from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+[1445] from sqlalchemy import select
+[1446] from sqlalchemy.orm import Session
+[1447]  
+[1448] from ..config import settings
+[1449] from ..database import get_db
+[1450] from ..models import Resume, User
+[1451] from ..schemas import ResumeOut
+[1452] from ..security import get_current_user
+[1453] from ..services.analyzer import analyze_resume
+[1454] from ..services.parser import SUPPORTED_EXTENSIONS, UnsupportedFileError, extract_text
+[1455]  
+[1456] router = APIRouter(prefix="/api/resumes", tags=["resumes"])
+[1457]  
+[1458]  
+[1459] @router.post("/upload", response_model=ResumeOut, status_code=status.HTTP_201_CREATED)
+[1460] async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_db),
+[1461]                         user: User = Depends(get_current_user)):
+[1462]     data = await file.read()
+[1463]     if len(data) > settings.max_upload_mb * 1024 * 1024:
+[1464]         raise HTTPException(status_code=413, detail=f"File larger than {settings.max_upload_mb} MB")
+[1465]     try:
+[1466]         text = extract_text(file.filename or "", data)
+[1467]     except UnsupportedFileError:
+[1468]         raise HTTPException(status_code=415, detail=f"Allowed types: {sorted(SUPPORTED_EXTENSIONS)}")
+[1469]     except Exception:
+[1470]         raise HTTPException(status_code=422, detail="The file could not be read. Is it corrupted?")
+[1471]     if len(text.split()) < 50:
+[1472]         raise HTTPException(status_code=422, detail="No readable text found (scanned image PDFs are not supported).")
+[1473]  
+[1474]     result = analyze_resume(text)
+[1475]     resume = Resume(
+[1476]         user_id=user.id, filename=file.filename, raw_text=text,
+[1477]         skills=result["skills"], education=result["education"],
+[1478]         experience_years=result["experience_years"], ats_score=result["ats_score"],
+[1479]         analysis=result,
+[1480]     )
+[1481]     db.add(resume)
+[1482]     db.commit()
+[1483]     db.refresh(resume)
+[1484]     return resume
+[1485]  
+[1486]  
+[1487] @router.get("", response_model=list[ResumeOut])
+[1488] def list_resumes(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+[1489]     stmt = select(Resume).where(Resume.user_id == user.id).order_by(Resume.created_at.desc())
+[1490]     return db.scalars(stmt).all()
+[1491]  
+[1492]  
+[1493] @router.get("/{resume_id}", response_model=ResumeOut)
+[1494] def get_resume(resume_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+[1495]     resume = db.get(Resume, resume_id)
+[1496]     if not resume or resume.user_id != user.id:
+[1497]         raise HTTPException(status_code=404, detail="Resume not found")
+[1498]     return resume
+[1499]  
+[1500]  
+[1501] @router.delete("/{resume_id}", status_code=status.HTTP_204_NO_CONTENT)
+[1502] def delete_resume(resume_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+[1503]     resume = db.get(Resume, resume_id)
+[1504]     if not resume or resume.user_id != user.id:
+[1505]         raise HTTPException(status_code=404, detail="Resume not found")
+[1506]     db.delete(resume)
+[1507]     db.commit()
+[1508] 5.10.3 Job Router
+[1509] backend/app/routers/jobs.py
+[1510] """Job CRUD (admin), recommendations and saved jobs (candidate)."""
+[1511] from fastapi import APIRouter, Depends, HTTPException, Query, status
+[1512] from sqlalchemy import or_, select
+[1513] from sqlalchemy.orm import Session
+[1514]  
+[1515] from ..database import get_db
+[1516] from ..models import Job, Resume, SavedJob, User
+[1517] from ..schemas import JobCreate, JobOut, Recommendation
+[1518] from ..security import get_current_user, require_admin
+[1519] from ..services.recommender import JobLike, recommend
+[1520] from ..services.skills import normalize
+[1521]  
+[1522] router = APIRouter(prefix="/api/jobs", tags=["jobs"])
+[1523]  
+[1524]  
+[1525] @router.post("", response_model=JobOut, status_code=status.HTTP_201_CREATED)
+[1526] def create_job(payload: JobCreate, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+[1527]     data = payload.model_dump()
+[1528]     data["required_skills"] = sorted({normalize(s) for s in data["required_skills"]})
+[1529]     job = Job(**data)
+[1530]     db.add(job)
+[1531]     db.commit()
+[1532]     db.refresh(job)
+[1533]     return job
+[1534]  
+[1535]  
+[1536] @router.get("", response_model=list[JobOut])
+[1537] def list_jobs(q: str | None = Query(None, description="search title / company"),
+[1538]               skip: int = 0, limit: int = Query(20, le=100), db: Session = Depends(get_db)):
+[1539]     stmt = select(Job).order_by(Job.created_at.desc())
+[1540]     if q:
+[1541]         like = f"%{q}%"
+[1542]         stmt = stmt.where(or_(Job.title.ilike(like), Job.company.ilike(like)))
+[1543]     return db.scalars(stmt.offset(skip).limit(limit)).all()
+[1544]  
+[1545]  
+[1546] @router.get("/recommendations/{resume_id}", response_model=list[Recommendation])
+[1547] def recommendations(resume_id: int, top_n: int = Query(10, ge=1, le=50),
+[1548]                     db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+[1549]     resume = db.get(Resume, resume_id)
+[1550]     if not resume or resume.user_id != user.id:
+[1551]         raise HTTPException(status_code=404, detail="Resume not found")
+[1552]     jobs = db.scalars(select(Job)).all()
+[1553]     job_like = [JobLike(j.id, j.title, j.description, j.required_skills, j.min_experience) for j in jobs]
+[1554]     by_id = {j.id: j for j in jobs}
+[1555]     ranked = recommend(resume.raw_text, resume.skills, resume.experience_years, job_like, top_n)
+[1556]     for item in ranked:
+[1557]         item["job"] = by_id[item["job"].id]
+[1558]     return ranked
+[1559]  
+[1560]  
+[1561] @router.post("/{job_id}/save", status_code=status.HTTP_201_CREATED)
+[1562] def save_job(job_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+[1563]     if not db.get(Job, job_id):
+[1564]         raise HTTPException(status_code=404, detail="Job not found")
+[1565]     exists = db.scalar(select(SavedJob).where(SavedJob.user_id == user.id, SavedJob.job_id == job_id))
+[1566]     if not exists:
+[1567]         db.add(SavedJob(user_id=user.id, job_id=job_id))
+[1568]         db.commit()
+[1569]     return {"saved": True}
+[1570]  
+[1571]  
+[1572] @router.get("/saved/me", response_model=list[JobOut])
+[1573] def my_saved_jobs(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+[1574]     stmt = select(Job).join(SavedJob, SavedJob.job_id == Job.id).where(SavedJob.user_id == user.id)
+[1575]     return db.scalars(stmt).all()
+[1576] 5.11 Application Entry Point and Seed Data
+[1577] backend/app/main.py
+[1578] """FastAPI application entry point."""
+[1579] from fastapi import FastAPI
+[1580] from fastapi.middleware.cors import CORSMiddleware
+[1581]  
+[1582] from .config import settings
+[1583] from .database import Base, engine
+[1584] from .routers import auth, jobs, resumes
+[1585]  
+[1586] Base.metadata.create_all(bind=engine)
+[1587]  
+[1588] app = FastAPI(title="Resume Analyzer & Job Recommendation System", version="1.0.0")
+[1589] app.add_middleware(
+[1590]     CORSMiddleware, allow_origins=settings.allowed_origins,
+[1591]     allow_credentials=True, allow_methods=["*"], allow_headers=["*"],
+[1592] )
+[1593] app.include_router(auth.router)
+[1594] app.include_router(resumes.router)
+[1595] app.include_router(jobs.router)
+[1596]  
+[1597]  
+[1598] @app.get("/api/health", tags=["system"])
+[1599] def health():
+[1600]     return {"status": "ok"}
+[1601] backend/seed_jobs.py
+[1602] """Seed the database with an admin user and sample jobs:  python seed_jobs.py"""
+[1603] from app.database import Base, SessionLocal, engine
+[1604] from app.models import Job, User
+[1605] from app.security import hash_password
+[1606]  
+[1607] JOBS = [
+[1608]     ("Junior Python Backend Developer", "TechNova", "Addis Ababa", "Full-time", 0,
+[1609]      "Build and maintain REST APIs with FastAPI and PostgreSQL. Write unit tests and work with Docker and Git in an agile team.",
+[1610]      ["python", "fastapi", "postgresql", "rest api", "git", "docker"]),
+[1611]     ("Frontend React Developer", "PixelWorks", "Remote", "Full-time", 2,
+[1612]      "Develop responsive single-page applications using React, JavaScript and CSS. Collaborate with designers and consume REST APIs.",
+[1613]      ["react", "javascript", "html", "css", "rest api", "git"]),
+[1614]     ("Data Analyst", "InsightHub", "Nairobi", "Full-time", 1,
+[1615]      "Analyze business data with SQL, pandas and Power BI. Present insights to stakeholders and build dashboards.",
+[1616]      ["sql", "pandas", "power bi", "data analysis", "communication"]),
+[1617]     ("Machine Learning Engineer", "DeepLogic", "Remote", "Full-time", 3,
+[1618]      "Design, train and deploy machine learning and NLP models using Python, scikit-learn and TensorFlow. Deploy with Docker on AWS.",
+[1619]      ["python", "machine learning", "nlp", "scikit-learn", "tensorflow", "docker", "aws"]),
+[1620]     ("Android Developer", "MobiSoft", "Addis Ababa", "Full-time", 1,
+[1621]      "Develop native Android applications in Kotlin and Java, integrate REST APIs and publish to Google Play.",
+[1622]      ["kotlin", "java", "android", "rest api", "git"]),
+[1623]     ("Full-Stack Developer (Node.js)", "CloudBridge", "Remote", "Contract", 2,
+[1624]      "Create full-stack web applications with Node.js, Express, React and MongoDB. Practice CI/CD and write unit tests.",
+[1625]      ["node.js", "express", "react", "mongodb", "javascript", "ci/cd"]),
+[1626]     ("DevOps Engineer", "InfraCore", "Remote", "Full-time", 3,
+[1627]      "Automate infrastructure with Docker, Kubernetes, Terraform and Jenkins on AWS. Maintain Linux servers and CI/CD pipelines.",
+[1628]      ["docker", "kubernetes", "terraform", "jenkins", "aws", "linux", "ci/cd"]),
+[1629]     ("Software Test Engineer", "QualityFirst", "Addis Ababa", "Full-time", 1,
+[1630]      "Design test plans, write automated tests and perform software testing for web applications in a scrum team.",
+[1631]      ["software testing", "unit testing", "python", "agile", "scrum"]),
+[1632] ]
+[1633]  
+[1634]  
+[1635] def main():
+[1636]     Base.metadata.create_all(bind=engine)
+[1637]     db = SessionLocal()
+[1638]     if not db.query(User).filter_by(email="admin@example.com").first():
+[1639]         db.add(User(full_name="System Admin", email="admin@example.com",
+[1640]                     password_hash=hash_password("Admin12345"), role="admin"))
+[1641]     if db.query(Job).count() == 0:
+[1642]         for title, company, loc, jtype, exp, desc, skills in JOBS:
+[1643]             db.add(Job(title=title, company=company, location=loc, job_type=jtype,
+[1644]                        min_experience=exp, description=desc, required_skills=skills))
+[1645]     db.commit()
+[1646]     db.close()
+[1647]     print("Seed complete.")
+[1648]  
+[1649]  
+[1650] if __name__ == "__main__":
+[1651]     main()
+[1652] 5.12 Front-End Implementation (React)
+[1653] The front end is a Vite + React application. api.js centralises all HTTP calls and attaches the JWT. Each component has a single responsibility: upload, report, recommendations and authentication. Create it with npm create vite@latest frontend -- --template react, replace the files in src/ with the listings below and run npm run dev.
+[1654] frontend/src/api.js
+[1655] // Thin API client. The JWT is kept in memory + localStorage so a refresh keeps the session.
+[1656] const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+[1657]  
+[1658] export const getToken = () => localStorage.getItem("token");
+[1659] export const setToken = (t) => (t ? localStorage.setItem("token", t) : localStorage.removeItem("token"));
+[1660]  
+[1661] async function request(path, options = {}) {
+[1662]   const headers = { ...(options.headers || {}) };
+[1663]   const token = getToken();
+[1664]   if (token) headers.Authorization = `Bearer ${token}`;
+[1665]   const res = await fetch(`${BASE}${path}`, { ...options, headers });
+[1666]   if (!res.ok) {
+[1667]     const err = await res.json().catch(() => ({}));
+[1668]     throw new Error(err.detail || `Request failed (${res.status})`);
+[1669]   }
+[1670]   return res.status === 204 ? null : res.json();
+[1671] }
+[1672]  
+[1673] export const register = (body) =>
+[1674]   request("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+[1675]  
+[1676] export async function login(email, password) {
+[1677]   const form = new URLSearchParams({ username: email, password });
+[1678]   const data = await request("/api/auth/login", { method: "POST", body: form });
+[1679]   setToken(data.access_token);
+[1680]   return data;
+[1681] }
+[1682]  
+[1683] export const uploadResume = (file) => {
+[1684]   const form = new FormData();
+[1685]   form.append("file", file);
+[1686]   return request("/api/resumes/upload", { method: "POST", body: form });
+[1687] };
+[1688]  
+[1689] export const listResumes = () => request("/api/resumes");
+[1690] export const getRecommendations = (resumeId, topN = 10) =>
+[1691]   request(`/api/jobs/recommendations/${resumeId}?top_n=${topN}`);
+[1692] export const saveJob = (jobId) => request(`/api/jobs/${jobId}/save`, { method: "POST" });
+[1693] frontend/src/UploadResume.jsx
+[1694] import { useState } from "react";
+[1695] import { uploadResume } from "./api";
+[1696]  
+[1697] export default function UploadResume({ onAnalyzed }) {
+[1698]   const [file, setFile] = useState(null);
+[1699]   const [loading, setLoading] = useState(false);
+[1700]   const [error, setError] = useState("");
+[1701]  
+[1702]   async function handleSubmit() {
+[1703]     if (!file) return setError("Please choose a PDF, DOCX or TXT file.");
+[1704]     setLoading(true);
+[1705]     setError("");
+[1706]     try {
+[1707]       const resume = await uploadResume(file);
+[1708]       onAnalyzed(resume);
+[1709]     } catch (e) {
+[1710]       setError(e.message);
+[1711]     } finally {
+[1712]       setLoading(false);
+[1713]     }
+[1714]   }
+[1715]  
+[1716]   return (
+[1717]     <section className="card">
+[1718]       <h2>Upload your resume</h2>
+[1719]       <input type="file" accept=".pdf,.docx,.txt" onChange={(e) => setFile(e.target.files[0])} />
+[1720]       <button onClick={handleSubmit} disabled={loading}>
+[1721]         {loading ? "Analyzing..." : "Analyze resume"}
+[1722]       </button>
+[1723]       {error && <p className="error" role="alert">{error}</p>}
+[1724]     </section>
+[1725]   );
+[1726] }
+[1727] frontend/src/AnalysisReport.jsx
+[1728] export default function AnalysisReport({ resume }) {
+[1729]   const { analysis, ats_score } = resume;
+[1730]   const level = ats_score >= 75 ? "good" : ats_score >= 50 ? "fair" : "poor";
+[1731]  
+[1732]   return (
+[1733]     <section className="card">
+[1734]       <h2>Resume analysis: {resume.filename}</h2>
+[1735]       <div className={`score score-${level}`} aria-label="ATS score">{ats_score}<small>/100</small></div>
+[1736]       <p><strong>Estimated experience:</strong> {resume.experience_years} years</p>
+[1737]       <h3>Detected skills ({resume.skills.length})</h3>
+[1738]       {Object.entries(analysis.skills_by_category).map(([category, skills]) => (
+[1739]         <p key={category}>
+[1740]           <strong>{category}: </strong>
+[1741]           {skills.map((s) => <span className="chip" key={s}>{s}</span>)}
+[1742]         </p>
+[1743]       ))}
+[1744]       <h3>Suggestions</h3>
+[1745]       <ul>{analysis.suggestions.map((tip) => <li key={tip}>{tip}</li>)}</ul>
+[1746]     </section>
+[1747]   );
+[1748] }
+[1749] frontend/src/Recommendations.jsx
+[1750] import { useEffect, useState } from "react";
+[1751] import { getRecommendations, saveJob } from "./api";
+[1752]  
+[1753] export default function Recommendations({ resumeId }) {
+[1754]   const [items, setItems] = useState([]);
+[1755]   const [status, setStatus] = useState("loading");
+[1756]   const [saved, setSaved] = useState(new Set());
+[1757]  
+[1758]   useEffect(() => {
+[1759]     setStatus("loading");
+[1760]     getRecommendations(resumeId)
+[1761]       .then((data) => { setItems(data); setStatus("ready"); })
+[1762]       .catch(() => setStatus("error"));
+[1763]   }, [resumeId]);
+[1764]  
+[1765]   async function handleSave(jobId) {
+[1766]     await saveJob(jobId);
+[1767]     setSaved((prev) => new Set(prev).add(jobId));
+[1768]   }
+[1769]  
+[1770]   if (status === "loading") return <p>Finding the best matches...</p>;
+[1771]   if (status === "error") return <p className="error">Could not load recommendations.</p>;
+[1772]  
+[1773]   return (
+[1774]     <section>
+[1775]       <h2>Recommended jobs</h2>
+[1776]       {items.map(({ job, score, matched_skills, missing_skills }) => (
+[1777]         <article className="card job" key={job.id}>
+[1778]           <header>
+[1779]             <h3>{job.title}</h3>
+[1780]             <span className="match">{score}% match</span>
+[1781]           </header>
+[1782]           <p>{job.company} - {job.location} - {job.job_type}</p>
+[1783]           <p><strong>You have:</strong> {matched_skills.join(", ") || "none yet"}</p>
+[1784]           {missing_skills.length > 0 && (
+[1785]             <p><strong>Skills to learn:</strong> {missing_skills.join(", ")}</p>
+[1786]           )}
+[1787]           <button onClick={() => handleSave(job.id)} disabled={saved.has(job.id)}>
+[1788]             {saved.has(job.id) ? "Saved" : "Save job"}
+[1789]           </button>
+[1790]         </article>
+[1791]       ))}
+[1792]     </section>
+[1793]   );
+[1794] }
+[1795] frontend/src/App.jsx
+[1796] import { useState } from "react";
+[1797] import { login, register, setToken, getToken } from "./api";
+[1798] import UploadResume from "./UploadResume";
+[1799] import AnalysisReport from "./AnalysisReport";
+[1800] import Recommendations from "./Recommendations";
+[1801]  
+[1802] function AuthForm({ onDone }) {
+[1803]   const [mode, setMode] = useState("login");
+[1804]   const [form, setForm] = useState({ full_name: "", email: "", password: "" });
+[1805]   const [error, setError] = useState("");
+[1806]   const update = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+[1807]  
+[1808]   async function submit() {
+[1809]     try {
+[1810]       if (mode === "register") await register(form);
+[1811]       await login(form.email, form.password);
+[1812]       onDone();
+[1813]     } catch (e) {
+[1814]       setError(e.message);
+[1815]     }
+[1816]   }
+[1817]  
+[1818]   return (
+[1819]     <section className="card">
+[1820]       <h2>{mode === "login" ? "Sign in" : "Create account"}</h2>
+[1821]       {mode === "register" && <input placeholder="Full name" value={form.full_name} onChange={update("full_name")} />}
+[1822]       <input placeholder="Email" type="email" value={form.email} onChange={update("email")} />
+[1823]       <input placeholder="Password (min 8 chars)" type="password" value={form.password} onChange={update("password")} />
+[1824]       <button onClick={submit}>{mode === "login" ? "Sign in" : "Register"}</button>
+[1825]       <button className="link" onClick={() => setMode(mode === "login" ? "register" : "login")}>
+[1826]         {mode === "login" ? "Need an account?" : "Already registered?"}
+[1827]       </button>
+[1828]       {error && <p className="error" role="alert">{error}</p>}
+[1829]     </section>
+[1830]   );
+[1831] }
+[1832]  
+[1833] export default function App() {
+[1834]   const [authed, setAuthed] = useState(Boolean(getToken()));
+[1835]   const [resume, setResume] = useState(null);
+[1836]  
+[1837]   if (!authed) return <AuthForm onDone={() => setAuthed(true)} />;
+[1838]  
+[1839]   return (
+[1840]     <main>
+[1841]       <header>
+[1842]         <h1>Resume Analyzer &amp; Job Recommender</h1>
+[1843]         <button onClick={() => { setToken(null); setAuthed(false); setResume(null); }}>Log out</button>
+[1844]       </header>
+[1845]       <UploadResume onAnalyzed={setResume} />
+[1846]       {resume && (
+[1847]         <>
+[1848]           <AnalysisReport resume={resume} />
+[1849]           <Recommendations resumeId={resume.id} />
+[1850]         </>
+[1851]       )}
+[1852]     </main>
+[1853]   );
+[1854] }
+[1855] frontend/src/main.jsx
+[1856] import React from "react";
+[1857] import { createRoot } from "react-dom/client";
+[1858] import App from "./App";
+[1859] import "./styles.css";
+[1860]  
+[1861] createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);
+[1862] 5.13 Containerisation
+[1863] The Dockerfile builds the API image; Docker Compose starts PostgreSQL, the API and the development front end. When using PostgreSQL add psycopg2-binary to requirements.txt.
+[1864] backend/Dockerfile
+[1865] FROM python:3.12-slim
+[1866] WORKDIR /app
+[1867] COPY requirements.txt .
+[1868] RUN pip install --no-cache-dir -r requirements.txt
+[1869] COPY . .
+[1870] EXPOSE 8000
+[1871] CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+[1872] docker-compose.yml
+[1873] services:
+[1874]   db:
+[1875]     image: postgres:16
+[1876]     environment:
+[1877]       POSTGRES_USER: resume
+[1878]       POSTGRES_PASSWORD: resume_pass
+[1879]       POSTGRES_DB: resume_db
+[1880]     volumes:
+[1881]       - pgdata:/var/lib/postgresql/data
+[1882]   backend:
+[1883]     build: ./backend
+[1884]     environment:
+[1885]       DATABASE_URL: postgresql+psycopg2://resume:resume_pass@db:5432/resume_db
+[1886]       SECRET_KEY: ${SECRET_KEY:-change-me}
+[1887]     depends_on: [db]
+[1888]     ports: ["8000:8000"]
+[1889]   frontend:
+[1890]     image: node:20-alpine
+[1891]     working_dir: /app
+[1892]     volumes: ["./frontend:/app"]
+[1893]     command: sh -c "npm install && npm run dev -- --host"
+[1894]     ports: ["5173:5173"]
+[1895] volumes:
+[1896]   pgdata:
+[1897] 5.14 Implementation Challenges and Solutions
+[1898] Challenge
+[1899] Solution
+[1900] Skills such as C++, C# and Node.js were not matched by \b word boundaries
+[1901] Custom look-around boundaries that treat + # . as part of a word
+[1902] "React Native" produced a false "react" match
+[1903] Sort terms by length so the longest phrase is matched first
+[1904] Concurrent jobs inflated the experience estimate
+[1905] Merge overlapping date ranges before summing
+[1906] Resume tables lost in DOCX files
+[1907] Read table cells in addition to paragraphs
+[1908] Different spellings of the same skill reduced matching
+[1909] Alias dictionary and a shared normalize function
+[1910] CHAPTER SIX: TESTING
+[1911] 6.1 Testing Strategy
+[1912] Level
+[1913] Tool
+[1914] Goal
+[1915] Unit testing
+[1916] pytest
+[1917] Verify services in isolation: skill extraction, contact detection, experience estimation, scoring, recommendation ranking
+[1918] Integration testing
+[1919] FastAPI TestClient + SQLite test database
+[1920] Verify routers, authentication, database and file upload together
+[1921] System / manual testing
+[1922] Browser + Swagger UI
+[1923] End-to-end flows with real resumes
+[1924] Security testing
+[1925] Manual
+[1926] Access control, invalid tokens, duplicate accounts, bad files
+[1927] Usability testing
+[1928] Questionnaire
+[1929] Ease of use and clarity of reports
+[1930] 6.2 Unit Tests
+[1931] backend/tests/test_services.py
+[1932] """Unit tests for skill extraction, analysis and recommendation."""
+[1933] from app.services.analyzer import analyze_resume, estimate_experience_years, extract_contact
+[1934] from app.services.recommender import JobLike, experience_fit, recommend, skill_match
+[1935] from app.services.skills import extract_skills, normalize
+[1936]  
+[1937] SAMPLE = """
+[1938] Abebe Kebede
+[1939] abebe.kebede@example.com | +251 911 234 567 | github.com/abebek
+[1940]  
+[1941] Summary
+[1942] Software engineering graduate with 2 years of experience building web applications.
+[1943]  
+[1944] Skills
+[1945] Python, FastAPI, React, PostgreSQL, Docker, Git, REST API, C++, C#
+[1946]  
+[1947] Experience
+[1948] Backend Developer, TechNova 2022 - 2024
+[1949] - Developed REST APIs serving 5000 users and reduced response time by 40%
+[1950] - Implemented CI/CD pipelines and deployed services with Docker
+[1951]  
+[1952] Education
+[1953] BSc in Software Engineering, Bahir Dar University
+[1954] Projects
+[1955] Resume Analyzer using machine learning and NLP.
+[1956] """
+[1957]  
+[1958]  
+[1959] def test_extract_skills_handles_special_characters():
+[1960]     skills = extract_skills("Experienced in C++, C#, Node.js and React Native.")
+[1961]     assert {"c++", "c#", "node.js", "react native"} <= set(skills)
+[1962]     assert "react" not in skills  # 'react native' must win over 'react'
+[1963]  
+[1964]  
+[1965] def test_aliases_are_normalised():
+[1966]     assert normalize("ReactJS") == "react"
+[1967]     assert normalize("Postgres") == "postgresql"
+[1968]  
+[1969]  
+[1970] def test_extract_contact():
+[1971]     contact = extract_contact(SAMPLE)
+[1972]     assert contact["email"] == "abebe.kebede@example.com"
+[1973]     assert contact["phone"].startswith("+251")
+[1974]     assert "github.com/abebek" in contact["links"]
+[1975]  
+[1976]  
+[1977] def test_experience_estimation_merges_ranges():
+[1978]     text = "Dev 2018 - 2020. Also freelance 2019 - 2021."
+[1979]     assert estimate_experience_years(text) == 3.0
+[1980]  
+[1981]  
+[1982] def test_analyze_resume_returns_reasonable_score():
+[1983]     result = analyze_resume(SAMPLE)
+[1984]     assert "python" in result["skills"]
+[1985]     assert result["sections"]["skills"] and result["sections"]["education"]
+[1986]     assert 40 <= result["ats_score"] <= 100
+[1987]  
+[1988]  
+[1989] def test_skill_match_and_missing():
+[1990]     score, matched, missing = skill_match(["python", "docker"], ["python", "docker", "aws", "git"])
+[1991]     assert score == 0.5
+[1992]     assert matched == ["docker", "python"]
+[1993]     assert missing == ["aws", "git"]
+[1994]  
+[1995]  
+[1996] def test_experience_fit():
+[1997]     assert experience_fit(5, 3) == 1.0
+[1998]     assert experience_fit(1, 4) == 0.25
+[1999]     assert experience_fit(0, 0) == 1.0
+[2000]  
+[2001]  
+[2002] def test_recommender_ranks_relevant_job_first():
+[2003]     jobs = [
+[2004]         JobLike(1, "Python Backend Developer", "Build REST APIs with FastAPI and PostgreSQL",
+[2005]                 ["python", "fastapi", "postgresql"], 1),
+[2006]         JobLike(2, "Graphic Designer", "Create brand visuals with Photoshop and Illustrator",
+[2007]                 ["photoshop", "illustrator"], 2),
+[2008]     ]
+[2009]     ranked = recommend(SAMPLE, ["python", "fastapi", "postgresql", "docker"], 2, jobs, top_n=2)
+[2010]     assert ranked[0]["job"].id == 1
+[2011]     assert ranked[0]["score"] > ranked[1]["score"]
+[2012]     assert ranked[0]["missing_skills"] == []
+[2013] 6.3 Integration Tests
+[2014] backend/tests/test_api.py
+[2015] """Integration tests for the REST API (uses an on-disk SQLite test database)."""
+[2016] import os
+[2017]  
+[2018] import pytest
+[2019] from fastapi.testclient import TestClient
+[2020]  
+[2021] from app.database import Base, engine
+[2022] from app.main import app
+[2023]  
+[2024] client = TestClient(app)
+[2025] RESUME = ("Skills\nPython FastAPI Docker Git React PostgreSQL REST API\n" +
+[2026]           "Experience\nDeveloped and implemented backend services improving speed by 30%. " * 12).encode()
+[2027]  
+[2028]  
+[2029] @pytest.fixture(autouse=True, scope="module")
+[2030] def fresh_db():
+[2031]     Base.metadata.drop_all(bind=engine)
+[2032]     Base.metadata.create_all(bind=engine)
+[2033]     yield
+[2034]     engine.dispose()
+[2035]     if os.path.exists("test.db"):
+[2036]         os.remove("test.db")
+[2037]  
+[2038]  
+[2039] def auth_headers():
+[2040]     client.post("/api/auth/register", json={"full_name": "Test User", "email": "t@example.com", "password": "Password123"})
+[2041]     res = client.post("/api/auth/login", data={"username": "t@example.com", "password": "Password123"})
+[2042]     return {"Authorization": f"Bearer {res.json()['access_token']}"}
+[2043]  
+[2044]  
+[2045] def test_health():
+[2046]     assert client.get("/api/health").json() == {"status": "ok"}
+[2047]  
+[2048]  
+[2049] def test_duplicate_registration_rejected():
+[2050]     payload = {"full_name": "Dup User", "email": "dup@example.com", "password": "Password123"}
+[2051]     assert client.post("/api/auth/register", json=payload).status_code == 201
+[2052]     assert client.post("/api/auth/register", json=payload).status_code == 409
+[2053]  
+[2054]  
+[2055] def test_wrong_password_rejected():
+[2056]     auth_headers()
+[2057]     res = client.post("/api/auth/login", data={"username": "t@example.com", "password": "wrong-pass"})
+[2058]     assert res.status_code == 401
+[2059]  
+[2060]  
+[2061] def test_upload_requires_auth():
+[2062]     assert client.post("/api/resumes/upload", files={"file": ("cv.txt", RESUME)}).status_code == 401
+[2063]  
+[2064]  
+[2065] def test_upload_and_analyze_resume():
+[2066]     res = client.post("/api/resumes/upload", files={"file": ("cv.txt", RESUME)}, headers=auth_headers())
+[2067]     assert res.status_code == 201
+[2068]     body = res.json()
+[2069]     assert "python" in body["skills"]
+[2070]     assert 0 <= body["ats_score"] <= 100
+[2071]  
+[2072]  
+[2073] def test_unsupported_file_type():
+[2074]     res = client.post("/api/resumes/upload", files={"file": ("cv.exe", b"x" * 400)}, headers=auth_headers())
+[2075]     assert res.status_code == 415
+[2076] backend/tests/conftest.py
+[2077] import os
+[2078] import sys
+[2079]  
+[2080] os.environ["DATABASE_URL"] = "sqlite:///./test.db"
+[2081] sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+[2082] 6.4 Running the Tests
+[2083] Terminal
+[2084] cd backend
+[2085] pip install -r requirements.txt
+[2086] pytest -v
+[2087] Result of the last execution during development: all 14 tests passed (8 unit tests in test_services.py and 6 API integration tests in test_api.py).
+[2088] 6.5 Functional Test Cases
+[2089] ID
+[2090] Test case
+[2091] Input
+[2092] Expected result
+[2093] Status
+[2094] TC-01
+[2095] Register with valid data
+[2096] Name, valid email, 8+ char password
+[2097] 201 Created, user returned without password
+[2098] Pass
+[2099] TC-02
+[2100] Register duplicate email
+[2101] Same email twice
+[2102] 409 Conflict
+[2103] Pass
+[2104] TC-03
+[2105] Login with wrong password
+[2106] Wrong password
+[2107] 401 Unauthorized
+[2108] Pass
+[2109] TC-04
+[2110] Upload without token
+[2111] File, no Authorization header
+[2112] 401 Unauthorized
+[2113] Pass
+[2114] TC-05
+[2115] Upload valid TXT resume
+[2116] Resume text with skills
+[2117] 201, skills detected, ATS score 0-100
+[2118] Pass
+[2119] TC-06
+[2120] Upload unsupported file
+[2121] cv.exe
+[2122] 415 Unsupported Media Type
+[2123] Pass
+[2124] TC-07
+[2125] Skill extraction special characters
+[2126] "C++, C#, Node.js, React Native"
+[2127] All four detected; "react" not added
+[2128] Pass
+[2129] TC-08
+[2130] Alias normalisation
+[2131] ReactJS, Postgres
+[2132] react, postgresql
+[2133] Pass
+[2134] TC-09
+[2135] Experience from overlapping ranges
+[2136] 2018-2020 and 2019-2021
+[2137] 3.0 years
+[2138] Pass
+[2139] TC-10
+[2140] Recommendation ranking
+[2141] Python resume vs Python job and Graphic Designer job
+[2142] Python job ranked first with higher score
+[2143] Pass
+[2144] TC-11
+[2145] Experience fit
+[2146] 5 years vs 3 required; 1 vs 4 required
+[2147] 1.0 and 0.25
+[2148] Pass
+[2149] TC-12
+[2150] Skill gap
+[2151] Candidate: python, docker; Required: python, docker, aws, git
+[2152] Score 0.5; missing: aws, git
+[2153] Pass
+[2154] TC-13
+[2155] Access another user's resume
+[2156] Resume id of another user
+[2157] 404 Not Found
+[2158] To verify
+[2159] TC-14
+[2160] Non-admin creates job
+[2161] Candidate token on POST /api/jobs
+[2162] 403 Forbidden
+[2163] To verify
+[2164] TC-15
+[2165] File larger than limit
+[2166] File over 5 MB
+[2167] 413 Payload Too Large
+[2168] To verify
+[2169] 6.6 Known Limitations Found During Testing
+[2170] Scanned (image-only) PDFs contain no text and are rejected with a clear message.
+[2171] Experience estimation is approximate when dates are written as month names only or in other languages.
+[2172] The skill list is limited to the taxonomy; skills outside it are not recognised until added.
+[2173] The TF-IDF similarity values are low in absolute terms (short job descriptions versus long resumes); they are therefore used only as one weighted component.
+[2174] CHAPTER SEVEN: RESULTS AND DISCUSSION
+[2175] 7.1 Sample Analysis Result
+[2176] The following results were produced by running the implemented analyzer on the sample resume used in the unit tests (a backend developer with two years of experience, 78 words long). The numbers below are actual program output.
+[2177] Item
+[2178] Result
+[2179] Skills detected (13)
+[2180] c#, c++, ci/cd, docker, fastapi, git, github, machine learning, nlp, postgresql, python, react, rest api
+[2181] Education
+[2182] BSc in Software Engineering, Bahir Dar University
+[2183] Estimated experience
+[2184] 2.0 years
+[2185] Word count
+[2186] 78
+[2187] ATS score
+[2188] 73.7 / 100
+[2189] Suggestions
+[2190] Add a 'Certifications' section; resume length is far from the recommended 300-900 words; quantify achievements with percentages or counts
+[2191] The ATS score is below 100 mainly because the sample is very short, which is exactly the type of feedback a real candidate would receive.
+[2192] 7.2 Sample Recommendation Result
+[2193] Using the eight seed jobs and the same resume (2 years of experience), the five highest ranked recommendations were:
+[2194] Rank
+[2195] Job
+[2196] Final score
+[2197] Skill match
+[2198] Text similarity
+[2199] Experience fit
+[2200] Missing skills
+[2201] 1
+[2202] Junior Python Backend Developer
+[2203] 73.8
+[2204] 100.0
+[2205] 12.8
+[2206] 100.0
+[2207] none
+[2208] 2
+[2209] Machine Learning Engineer
+[2210] 44.6
+[2211] 57.1
+[2212] 10.7
+[2213] 66.7
+[2214] aws, scikit-learn, tensorflow
+[2215] 3
+[2216] Frontend React Developer
+[2217] 44.3
+[2218] 50.0
+[2219] 6.0
+[2220] 100.0
+[2221] css, html, javascript
+[2222] 4
+[2223] Android Developer
+[2224] 38.2
+[2225] 40.0
+[2226] 4.0
+[2227] 100.0
+[2228] android, java, kotlin
+[2229] 5
+[2230] Full-Stack Developer (Node.js)
+[2231] 34.9
+[2232] 33.3
+[2233] 5.4
+[2234] 100.0
+[2235] express, javascript, mongodb, node.js
+[2236] The most relevant job (Python backend) is ranked first with no missing skills. The Machine Learning Engineer position is second because the resume mentions machine learning, NLP and Python, but the candidate lacks TensorFlow, scikit-learn and AWS and has fewer years than required; these gaps are displayed to the user as a learning plan.
+[2237] 7.3 Discussion
+[2238] Explainability: every recommendation can be justified using the three sub-scores and the matched/missing skill lists.
+[2239] No training data required: the hybrid content-based design works immediately for new users and new jobs (no cold-start problem).
+[2240] Practical value: the skill-gap output turns a ranking into a concrete learning plan.
+[2241] Efficiency: the whole pipeline uses CPU only; analysis and ranking for the seed data run in milliseconds on a laptop.
+[2242] 7.4 Recommended Evaluation Protocol (to complete with your own data)
+[2243] To present quantitative evidence in the final defence, the team should evaluate the system on its own annotated dataset. We recommend the following protocol; the results table is intentionally left blank so that only measured values are reported.
+[2244] Collect [N] anonymised resumes (with consent) covering different layouts and manually annotate their skills.
+[2245] Run the skill extractor and compute precision, recall and F1 against the annotations.
+[2246] Ask [N] volunteers to mark which of the top-10 recommended jobs they consider relevant, and compute Precision@5 and Precision@10.
+[2247] Compare the hybrid score with two baselines: skill match only and TF-IDF only.
+[2248] Collect usability feedback with a short questionnaire (for example the System Usability Scale).
+[2249] Metric
+[2250] Skill-only baseline
+[2251] TF-IDF-only baseline
+[2252] Hybrid (proposed)
+[2253] Skill extraction precision
+[2254] -
+[2255] -
+[2256] [measure]
+[2257] Skill extraction recall
+[2258] -
+[2259] -
+[2260] [measure]
+[2261] Precision@5
+[2262] [measure]
+[2263] [measure]
+[2264] [measure]
+[2265] Precision@10
+[2266] [measure]
+[2267] [measure]
+[2268] [measure]
+[2269] Average response time (ms)
+[2270] [measure]
+[2271] [measure]
+[2272] [measure]
+[2273] SUS usability score
+[2274] -
+[2275] -
+[2276] [measure]
+[2277] CHAPTER EIGHT: DEPLOYMENT AND USER MANUAL
+[2278] 8.1 System Requirements
+[2279] Component
+[2280] Minimum
+[2281] Processor / RAM
+[2282] Dual-core CPU, 4 GB RAM
+[2283] Disk space
+[2284] 1 GB free
+[2285] Software
+[2286] Python 3.11+, Node.js 20+, a modern browser (Chrome, Edge, Firefox)
+[2287] Optional
+[2288] Docker Desktop 24+ and Docker Compose v2
+[2289] 8.2 Installation Steps (Manual)
+[2290] Clone or copy the project folder.
+[2291] Back end: create a virtual environment, run pip install -r requirements.txt.
+[2292] Create backend/.env with SECRET_KEY=<long-random-string> and optionally DATABASE_URL.
+[2293] Run python seed_jobs.py to create the administrator (admin@example.com / Admin12345 - change this password immediately) and sample jobs.
+[2294] Start the API: uvicorn app.main:app --reload. Open http://localhost:8000/docs to see the interactive documentation.
+[2295] Front end: npm install then npm run dev inside frontend; open http://localhost:5173.
+[2296] 8.3 Installation with Docker
+[2297] Terminal
+[2298] export SECRET_KEY="$(openssl rand -hex 32)"
+[2299] docker compose up --build
+[2300] # API:       http://localhost:8000/docs
+[2301] # Front end: http://localhost:5173
+[2302] 8.4 Production Recommendations
+[2303] Use PostgreSQL and HTTPS (reverse proxy such as Nginx or Caddy).
+[2304] Build the front end with npm run build and serve the static files from the proxy.
+[2305] Set a strong SECRET_KEY, restrict ALLOWED_ORIGINS and change the default administrator password.
+[2306] Use database migrations (Alembic) instead of create_all when the schema evolves.
+[2307] Add rate limiting on the login and upload endpoints.
+[2308] 8.5 User Manual
+[2309] 8.5.1 Candidate
+[2310] Open the application and choose Create account. Enter your name, email and a password of at least 8 characters.
+[2311] Sign in with your email and password.
+[2312] Click Choose file, select your resume (PDF, DOCX or TXT, maximum 5 MB) and click Analyze resume.
+[2313] Read the ATS score, the detected skills grouped by category and the suggestions. Improve your resume and upload it again to see the score change.
+[2314] Scroll to Recommended jobs. Each card shows the percentage match, the skills you already have and the skills to learn.
+[2315] Click Save job to keep interesting jobs. Use Log out when finished.
+[2316] 8.5.2 Administrator
+[2317] Sign in with the administrator account.
+[2318] Open http://localhost:8000/docs, click Authorize and enter the credentials.
+[2319] Use POST /api/jobs to add a job (title, company, location, description, required skills and minimum experience). Skills are normalised automatically.
+[2320] Use GET /api/jobs to verify that the job is listed.
+[2321] Example request body for POST /api/jobs
+[2322] {
+[2323]   "title": "Cloud Support Engineer",
+[2324]   "company": "SkyNet Solutions",
+[2325]   "location": "Remote",
+[2326]   "job_type": "Full-time",
+[2327]   "description": "Support customers running workloads on AWS, automate tasks with Python and manage Linux servers.",
+[2328]   "required_skills": ["aws", "python", "linux", "docker"],
+[2329]   "min_experience": 1
+[2330] }
+[2331] CHAPTER NINE: CONCLUSION AND FUTURE WORK
+[2332] 9.1 Conclusion
+[2333] This project designed and implemented a complete Resume Analyzer & Job Recommendation System. The system parses PDF, DOCX and TXT resumes, extracts structured information, calculates an explainable ATS score and recommends jobs using a hybrid algorithm that combines skill coverage, TF-IDF similarity and experience fit. It also reports the missing skills for each job so that candidates can plan their learning.
+[2334] All the specific objectives of Section 1.3.2 were achieved: requirements were analysed and documented, the architecture, database and API were designed, the parser, skill extractor, analyzer and recommender were implemented, authentication and role-based authorisation were added, 14 automated tests pass, and the system can be deployed with Docker. The project shows that a lightweight, transparent and testable approach can deliver useful career guidance without large training datasets.
+[2335] 9.2 Recommendations
+[2336] Universities can integrate the tool into career-service offices so graduates can improve resumes before applying.
+[2337] Employers can reuse the matching engine to rank applicants against a vacancy.
+[2338] The skill taxonomy should be reviewed regularly to follow the labour market.
+[2339] 9.3 Future Work
+[2340] Enhancement
+[2341] Description
+[2342] OCR support
+[2343] Use Tesseract or a cloud OCR service to read scanned resumes
+[2344] Semantic matching
+[2345] Add Sentence-BERT embeddings to capture synonyms and context
+[2346] Named-entity recognition
+[2347] Train or fine-tune an NER model for names, organisations, dates and job titles
+[2348] Job-specific resume tips
+[2349] Compare a resume with one chosen job description and suggest exact keywords to add
+[2350] Learning-path integration
+[2351] Link missing skills to free courses and certifications
+[2352] Employer portal
+[2353] Allow recruiters to post jobs and view ranked applicants
+[2354] Collaborative filtering
+[2355] Use saved/applied jobs of many users to improve ranking
+[2356] Multilingual support
+[2357] Support Amharic and other languages in resumes and the interface
+[2358] Mobile application
+[2359] Android/iOS client using the same REST API
+[2360] Bias auditing
+[2361] Evaluate and reduce unfair bias in scoring and ranking
+[2362] 9.4 Ethical Considerations
+[2363] Resume data is personal. The system therefore restricts access to the owner, offers deletion, avoids using protected attributes (gender, age, ethnicity, photo) in scoring and explains its scores. Automated scores should support, not replace, human judgement, especially if the engine is used by employers.
+[2364] CHAPTER TEN: PROJECT MANAGEMENT (FULL ACADEMIC YEAR PLAN)
+[2365] 10.1 Work Breakdown and Timeline
+[2366] The project was planned for one academic year, divided into two semesters. Semester one covers proposal, analysis and design (SE Project I); semester two covers implementation, testing and final documentation (SE Project II). Adjust the dates to your university calendar.
+[2367] Phase
+[2368] Month
+[2369] Main activities
+[2370] Deliverable
+[2371] 1. Topic selection & proposal
+[2372] Month 1
+[2373] Brainstorming, problem identification, title approval, proposal writing and defence
+[2374] Approved proposal
+[2375] 2. Literature review
+[2376] Month 2
+[2377] Study of ATS, resume parsing, TF-IDF, recommender systems, related tools
+[2378] Chapter 2 draft
+[2379] 3. Requirement analysis
+[2380] Month 3
+[2381] Interviews, questionnaires, FR/NFR, use cases, feasibility and risks
+[2382] SRS, Chapter 3
+[2383] 4. System design
+[2384] Month 4
+[2385] Architecture, ERD, API, algorithms, UI sketches, test plan
+[2386] SDD, Chapter 4
+[2387] 5. Mid-year defence
+[2388] Month 5
+[2389] Documentation review, presentation, advisor feedback
+[2390] SE Project I report
+[2391] 6. Environment & foundation
+[2392] Month 6
+[2393] Repository, back-end skeleton, database models, authentication
+[2394] Auth module
+[2395] 7. Parser & skill extraction
+[2396] Month 7
+[2397] PDF/DOCX parsing, skill taxonomy, contact/education/experience extraction
+[2398] Parser + skills modules
+[2399] 8. ATS scoring & recommender
+[2400] Month 8
+[2401] Scoring model, TF-IDF matching, hybrid ranking, API routers
+[2402] Analyzer + recommender
+[2403] 9. Front end
+[2404] Month 9
+[2405] React components, API integration, error handling, responsive UI
+[2406] Working UI
+[2407] 10. Testing & evaluation
+[2408] Month 10
+[2409] Unit/integration tests, dataset evaluation, bug fixing, usability survey
+[2410] Test report
+[2411] 11. Deployment & documentation
+[2412] Month 11
+[2413] Docker, user manual, final report, presentation slides
+[2414] Final documentation
+[2415] 12. Final defence
+[2416] Month 12
+[2417] Rehearsal, defence, corrections and submission
+[2418] Bound final report + CD/Repo
+[2419] 10.2 Gantt Chart (Summary)
+[2420] Phase
+[2421] M1
+[2422] M2
+[2423] M3
+[2424] M4
+[2425] M5
+[2426] M6
+[2427] M7
+[2428] M8
+[2429] M9
+[2430] M10
+[2431] M11
+[2432] M12
+[2433] Proposal
+[2434] X
+[2435] Literature review
+[2436] X
+[2437] X
+[2438] Analysis
+[2439] X
+[2440] Design
+[2441] X
+[2442] X
+[2443] Back end
+[2444] X
+[2445] X
+[2446] X
+[2447] Front end
+[2448] X
+[2449] Testing
+[2450] X
+[2451] X
+[2452] X
+[2453] Deployment
+[2454] X
+[2455] Documentation
+[2456] X
+[2457] X
+[2458] X
+[2459] X
+[2460] X
+[2461] X
+[2462] X
+[2463] Defence
+[2464] X
+[2465] X
+[2466] 10.3 Team Roles
+[2467] Member
+[2468] Role
+[2469] Main responsibilities
+[2470] [Student 1]
+[2471] Team leader / Back-end developer
+[2472] Architecture, API, security, database, integration
+[2473] [Student 2]
+[2474] NLP and algorithm developer
+[2475] Parser, skill extraction, ATS scoring, recommender
+[2476] [Student 3]
+[2477] Front-end developer and tester
+[2478] React UI, test cases, usability testing, documentation
+[2479] 10.4 Estimated Budget
+[2480] Item
+[2481] Quantity
+[2482] Unit cost (ETB)
+[2483] Total (ETB)
+[2484] Internet and data
+[2485] 12 months
+[2486] [x]
+[2487] [x]
+[2488] Printing and binding of documentation
+[2489] 4 copies
+[2490] [x]
+[2491] [x]
+[2492] Domain / hosting (optional demo)
+[2493] 1 year
+[2494] [x]
+[2495] [x]
+[2496] Stationery and miscellaneous
+[2497] -
+[2498] [x]
+[2499] [x]
+[2500] Software licences
+[2501] -
+[2502] 0
+[2503] 0 (all open source)
+[2504] 10.5 Advisor Meeting Log (Template)
+[2505] No.
+[2506] Date
+[2507] Topics discussed
+[2508] Advisor comments
+[2509] Signature
+[2510] 1
+[2511] 2
+[2512] 3
+[2513] 4
+[2514] 5
+[2515] 6
+[2516] REFERENCES
+[2517] [1]  G. Salton and C. Buckley, "Term-weighting approaches in automatic text retrieval," Information Processing & Management, vol. 24, no. 5, pp. 513-523, 1988.
+[2518] [2]  F. Ricci, L. Rokach and B. Shapira (Eds.), Recommender Systems Handbook, 2nd ed. New York, NY, USA: Springer, 2015.
+[2519] [3]  C. D. Manning, P. Raghavan and H. Schutze, Introduction to Information Retrieval. Cambridge, U.K.: Cambridge University Press, 2008.
+[2520] [4]  F. Pedregosa et al., "Scikit-learn: Machine learning in Python," Journal of Machine Learning Research, vol. 12, pp. 2825-2830, 2011.
+[2521] [5]  D. Jurafsky and J. H. Martin, Speech and Language Processing, 3rd ed. (draft), 2023. [Online]. Available: https://web.stanford.edu/~jurafsky/slp3/
+[2522] [6]  R. T. Fielding, "Architectural styles and the design of network-based software architectures," Ph.D. dissertation, Univ. of California, Irvine, 2000.
+[2523] [7]  M. Jones, J. Bradley and N. Sakimura, "JSON Web Token (JWT)," RFC 7519, IETF, May 2015.
+[2524] [8]  I. Sommerville, Software Engineering, 10th ed. Harlow, U.K.: Pearson, 2016.
+[2525] [9]  K. Schwaber and J. Sutherland, The Scrum Guide, 2020. [Online]. Available: https://scrumguides.org
+[2526] [10]  J. Devlin, M.-W. Chang, K. Lee and K. Toutanova, "BERT: Pre-training of deep bidirectional transformers for language understanding," in Proc. NAACL-HLT, 2019, pp. 4171-4186.
+[2527] [11]  N. Reimers and I. Gurevych, "Sentence-BERT: Sentence embeddings using Siamese BERT-networks," in Proc. EMNLP-IJCNLP, 2019, pp. 3982-3992.
+[2528] [12]  S. Ramirez, "FastAPI documentation." [Online]. Available: https://fastapi.tiangolo.com
+[2529] [13]  SQLAlchemy Project, "SQLAlchemy 2.0 documentation." [Online]. Available: https://docs.sqlalchemy.org
+[2530] [14]  Meta Open Source, "React documentation." [Online]. Available: https://react.dev
+[2531] [15]  R. S. Pressman and B. R. Maxim, Software Engineering: A Practitioner's Approach, 9th ed. New York, NY, USA: McGraw-Hill, 2019.
+[2532] Note: citations in the text use the numbers above, e.g. [9] refers to The Scrum Guide. Verify each reference against your university's required citation style before submission.
+[2533] APPENDIX A: SAMPLE RESUME AND EXPECTED OUTPUT
+[2534] Use the following text (saved as a .txt or .docx file) to test the upload endpoint. It is the same text used in the automated tests.
+[2535] sample_resume.txt
+[2536] Abebe Kebede
+[2537] abebe.kebede@example.com | +251 911 234 567 | github.com/abebek
+[2538]  
+[2539] Summary
+[2540] Software engineering graduate with 2 years of experience building web applications.
+[2541]  
+[2542] Skills
+[2543] Python, FastAPI, React, PostgreSQL, Docker, Git, REST API, C++, C#
+[2544]  
+[2545] Experience
+[2546] Backend Developer, TechNova 2022 - 2024
+[2547] - Developed REST APIs serving 5000 users and reduced response time by 40%
+[2548] - Implemented CI/CD pipelines and deployed services with Docker
+[2549]  
+[2550] Education
+[2551] BSc in Software Engineering, Bahir Dar University
+[2552] Projects
+[2553] Resume Analyzer using machine learning and NLP.
+[2554] Note: the API rejects files with fewer than 50 words, so for a live upload test, append more experience bullet points to this sample.
+[2555] APPENDIX B: SAMPLE API INTERACTIONS
+[2556] Terminal
+[2557] # 1. Register
+[2558] curl -X POST http://localhost:8000/api/auth/register \
+[2559]   -H "Content-Type: application/json" \
+[2560]   -d '{"full_name":"Abebe Kebede","email":"abebe@example.com","password":"Password123"}'
+[2561]  
+[2562] # 2. Login (form encoded) -> {"access_token":"<JWT>","token_type":"bearer"}
+[2563] curl -X POST http://localhost:8000/api/auth/login \
+[2564]   -d "username=abebe@example.com&password=Password123"
+[2565]  
+[2566] # 3. Upload resume
+[2567] curl -X POST http://localhost:8000/api/resumes/upload \
+[2568]   -H "Authorization: Bearer <JWT>" -F "file=@my_resume.pdf"
+[2569]  
+[2570] # 4. Get top 5 recommendations for resume id 1
+[2571] curl -H "Authorization: Bearer <JWT>" \
+[2572]   "http://localhost:8000/api/jobs/recommendations/1?top_n=5"
+[2573] APPENDIX C: SUGGESTED STYLING (frontend/src/styles.css)
+[2574] styles.css
+[2575] :root { font-family: system-ui, sans-serif; color: #1b2733; }
+[2576] body { margin: 0; background: #f4f6f8; }
+[2577] main, section { max-width: 860px; margin: 1.5rem auto; padding: 0 1rem; }
+[2578] .card { background: #fff; border: 1px solid #d7dee6; border-radius: 10px; padding: 1.2rem; margin-bottom: 1rem; }
+[2579] header { display: flex; justify-content: space-between; align-items: center; }
+[2580] input { display: block; width: 100%; margin: .5rem 0; padding: .6rem; border: 1px solid #b8c2cc; border-radius: 6px; }
+[2581] button { background: #2e75b6; color: #fff; border: 0; padding: .6rem 1.1rem; border-radius: 6px; cursor: pointer; }
+[2582] button:disabled { opacity: .6; cursor: default; }
+[2583] button.link { background: none; color: #2e75b6; }
+[2584] .error { color: #b3261e; }
+[2585] .chip { display: inline-block; background: #dce9f7; border-radius: 999px; padding: .1rem .6rem; margin: .15rem; font-size: .85rem; }
+[2586] .score { font-size: 3rem; font-weight: 700; }
+[2587] .score-good { color: #2e7d32; } .score-fair { color: #b26a00; } .score-poor { color: #b3261e; }
+[2588] .match { font-weight: 700; color: #2e75b6; }
+[2589] .job header { align-items: baseline; }
+[2590] APPENDIX D: ADDITIONAL REGRESSION TEST IDEAS
+[2591] Resume containing the same skill in several spellings (JS, javascript, ECMAScript) is counted once.
+[2592] A DOCX resume whose skills are inside a table is parsed correctly.
+[2593] A job with an empty required_skills list yields a skill score of 0 and does not crash.
+[2594] Recommendation endpoint with top_n larger than the number of jobs returns all jobs.
+[2595] A candidate token is rejected (403) on POST /api/jobs.
+[2596] A resume id belonging to another user returns 404 on GET and DELETE.

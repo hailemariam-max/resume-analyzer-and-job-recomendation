@@ -1,0 +1,287 @@
+# TalentPulse | Resume Analyzer & Job Recommendation System
+
+An intelligent, full-stack web application for automated resume parsing, ATS (Applicant Tracking System) scoring, skill taxonomy extraction, and personalized job matching using Natural Language Processing and Hybrid Content-Based Filtering.
+
+Developed as a Final Year Project Documentation and Implementation for the Department of Software Engineering, College of Computing and Informatics, Mekdela Amba University.
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [System Architecture](#system-architecture)
+- [Technology Stack](#technology-stack)
+- [Requirements Checklist & Verification](#requirements-checklist--verification)
+- [Prerequisites](#prerequisites)
+- [Installation & Local Setup](#installation--local-setup)
+  - [Backend Setup](#1-backend-setup)
+  - [Frontend Setup](#2-frontend-setup)
+- [Docker Deployment](#docker-deployment)
+- [Seed Data & Demo Accounts](#seed-data--demo-accounts)
+- [Running Automated Tests](#running-automated-tests)
+- [REST API Reference](#rest-api-reference)
+- [ATS Scoring & Algorithm Design](#ats-scoring--algorithm-design)
+- [Troubleshooting & FAQs](#troubleshooting--faqs)
+
+---
+
+## Overview
+
+Job seekers frequently face high rejection rates due to unstructured resumes or missing target keywords, without receiving actionable feedback. Recruiters receive hundreds of resumes for a single opening and depend on automated ATS filters that discard qualified candidates.
+
+**TalentPulse** bridges this gap:
+1. **Automated Document Ingestion**: Accepts resumes in **PDF**, **DOCX**, and **TXT** formats (up to 5 MB).
+2. **Deterministic Information Extraction**: Parses contact coordinates (email, phone, LinkedIn, GitHub), standard sections, educational credentials, and experience spans.
+3. **Curated Skills Taxonomy**: Detects 79 canonical skills (123 searchable terms with aliases) across 7 software engineering disciplines using regex with custom non-word boundaries.
+4. **Transparent ATS Scoring**: Produces an explainable score between 0 and 100 based on 6 weighted components, paired with concrete improvement recommendations.
+5. **Hybrid Content-Based Recommender**: Ranks corporate vacancies using a composite multi-signal formula:
+   $$\text{Score}(r, j) = 0.55 \times \text{SkillMatch} + 0.30 \times \text{TextSim} + 0.15 \times \text{ExpFit}$$
+   Revealing both matched skills and the missing skill gap for career growth.
+
+---
+
+## Key Features
+
+- **Document Parsing**: Robust PDF extraction with `pdfplumber`, DOCX extraction across paragraphs and layout tables with `python-docx`, and resilient multi-encoding text decoding.
+- **Skill Taxonomy Engine**: 79 canonical skills categorized into *Programming Languages*, *Web & Mobile*, *Databases*, *Data & AI*, *DevOps & Cloud*, *Engineering Practices*, and *Soft Skills*. Longest-phrase greedy matching prevents substrings collisions (e.g., "react native" before "react", "c++", "c#", "node.js").
+- **ATS Readiness Audit**: Interactive radial score gauge color-coded into Good (75-100), Fair (50-74), and Poor (<50), with 6 factor bars: Contact (15 pts), Sections (25 pts), Skill Richness (25 pts), Length (10 pts), Quantified Metrics (15 pts), and Action Verbs (10 pts).
+- **Candidate Portfolio**: Candidates can list, view, and delete their previously analyzed resumes with strict user-ownership enforcement.
+- **Explainable Job Recommendations**: Top-N recommendations displaying individual fit sub-scores, green matched skill chips, and orange learning-gap badges.
+- **Search & Save Positions**: Search jobs by title, company, or location. Bookmark jobs to a personal saved list.
+- **Admin Management Portal**: Administrative interface to create, validate, and delete jobs. Automated canonical normalization of skills upon creation.
+- **Security by Default**: Salted `PBKDF2-HMAC-SHA256` hashing (200,000 iterations), constant-time digest comparison, 60-minute JWT bearer tokens, and SQLAlchemy parameterized queries.
+
+---
+
+## System Architecture
+
+The application adopts a clean, layered 3-tier architecture:
+
+```
+[ Frontend: React + Vite SPA (Vanilla CSS Design System) ]
+                          │
+                   REST APIs (JWT)
+                          ▼
+[ Application Layer: FastAPI (Python 3.11+) ]
+   ├── Routers: auth, resumes, jobs
+   ├── Services:
+   │     ├── parser.py      (PDF, DOCX, TXT clean text extraction)
+   │     ├── skills.py      (79 skills taxonomy & regex alias matcher)
+   │     ├── analyzer.py    (Contact, sections, exp & 6-factor ATS)
+   │     └── recommender.py (TF-IDF vectorizer, cosine sim, hybrid score)
+   └── Security: PBKDF2 hashing, JWT verification, role guards
+                          │
+                  SQLAlchemy 2.0 ORM
+                          ▼
+[ Relational Data Tier: SQLite (Dev/Test) or PostgreSQL 16 (Prod) ]
+```
+
+---
+
+## Technology Stack
+
+- **Backend**: FastAPI 0.115+, Uvicorn 0.30+, SQLAlchemy 2.0+, Pydantic v2, PyJWT, scikit-learn 1.5+, pdfplumber 0.11+, python-docx 1.1+, pytest 8.3+, httpx 0.27+.
+- **Frontend**: React 18, Vite 5, Vanilla CSS Design System with dark glassmorphism and modern typography (Outfit & Plus Jakarta Sans).
+- **Database**: SQLite (default zero-configuration) or PostgreSQL 16.
+- **Containerization**: Dockerfile & Docker Compose v2.
+
+---
+
+## Requirements Checklist & Verification
+
+| Requirement ID | Specification Requirement | Implementation Location | Status |
+| :--- | :--- | :--- | :--- |
+| **FR-01** | User registration (min 8 char password, email unique) | `backend/app/routers/auth.py` | **COMPLETE** |
+| **FR-02** | Email/password login with time-limited JWT | `backend/app/security.py`, `backend/app/routers/auth.py` | **COMPLETE** |
+| **FR-03** | Resume upload (PDF, DOCX, TXT, max 5MB) | `backend/app/routers/resumes.py`, `UploadResume.jsx` | **COMPLETE** |
+| **FR-04** | Text extraction and rejection of unreadable files (415, 422, 413) | `backend/app/services/parser.py`, `resumes.py` | **COMPLETE** |
+| **FR-05** | Detection of email, phone, and LinkedIn/GitHub links | `backend/app/services/analyzer.py` | **COMPLETE** |
+| **FR-06** | Standard section detection (summary, experience, education, etc.) | `backend/app/services/analyzer.py` | **COMPLETE** |
+| **FR-07** | Categorized skill extraction using 79 canonical skills & 123 aliases | `backend/app/services/skills.py` | **COMPLETE** |
+| **FR-08** | Education qualification extraction & experience estimation | `backend/app/services/analyzer.py` | **COMPLETE** |
+| **FR-09** | 0-100 ATS score calculation & actionable suggestions | `backend/app/services/analyzer.py`, `AnalysisReport.jsx`| **COMPLETE** |
+| **FR-10** | Store resume & analysis; list, view, and delete own resumes | `backend/app/routers/resumes.py`, `ResumeHistory.jsx` | **COMPLETE** |
+| **FR-11** | Hybrid recommendation ranking (skills 55%, text 30%, exp 15%) | `backend/app/services/recommender.py` | **COMPLETE** |
+| **FR-12** | Display match score, matched skills, and learning gap skills | `Recommendations.jsx`, `backend/app/routers/jobs.py` | **COMPLETE** |
+| **FR-13** | Administrator job creation, normalization, and deletion | `backend/app/routers/jobs.py`, `AdminJobs.jsx` | **COMPLETE** |
+| **FR-14** | Search jobs by title, company, or location | `backend/app/routers/jobs.py`, `JobSearch.jsx` | **COMPLETE** |
+| **FR-15** | Save and view bookmarked jobs | `backend/app/routers/jobs.py`, `SavedJobs.jsx` | **COMPLETE** |
+| **FR-16** | Strict resume owner access & role authorization checks | `backend/app/security.py`, `resumes.py` | **COMPLETE** |
+
+---
+
+## Prerequisites
+
+- **Python**: Version 3.11 or newer (Python 3.12 / 3.14 tested).
+- **Node.js**: Version 18 or newer (v20+ recommended).
+- **Git** (optional).
+- **Docker Desktop** (optional, for containerized run).
+
+---
+
+## Installation & Local Setup
+
+### 1. Backend Setup
+
+```bash
+# Navigate to the backend directory
+cd backend
+
+# Create and activate a virtual environment
+python -m venv venv
+# On Windows:
+venv\Scripts\activate
+# On Linux/macOS:
+# source venv/bin/activate
+
+# Install required packages
+pip install -r requirements.txt
+
+# Seed administrator user and sample vacancies
+python seed_jobs.py
+
+# Start the FastAPI backend server
+uvicorn app.main:app --reload --port 8000
+```
+
+The interactive API documentation is accessible at: **`http://localhost:8000/docs`**.
+
+### 2. Frontend Setup
+
+In a separate terminal window:
+
+```bash
+# Navigate to the frontend directory
+cd frontend
+
+# Install npm dependencies
+npm install
+
+# Start the Vite development server
+npm run dev
+```
+
+Open your browser at: **`http://localhost:5173`**.
+
+---
+
+## Docker Deployment
+
+To spin up the complete production-ready stack (PostgreSQL database, FastAPI backend, and React frontend) using Docker Compose:
+
+```bash
+# From the project root directory:
+docker compose up --build
+```
+
+- Web Application: **`http://localhost:5173`**
+- API & Swagger Docs: **`http://localhost:8000/docs`**
+- PostgreSQL: **`localhost:5432`** (`user: resume`, `password: resume_pass`, `db: resume_db`)
+
+---
+
+## Seed Data & Demo Accounts
+
+The database comes pre-seeded with 8 diverse engineering vacancies and an administrator account:
+
+### Demo Accounts
+
+| Role | Email | Password | Privileges |
+| :--- | :--- | :--- | :--- |
+| **Administrator** | `admin@example.com` | `Admin12345` | Can create & delete vacancies, view all jobs |
+| **Candidate** | Register any new account or use `candidate@example.com` | `Candidate123` | Can upload resumes, view ATS scores, get job matches, save jobs |
+
+*You can also use the one-click "Fill Admin" or "Fill Candidate" buttons in the Sign In modal!*
+
+---
+
+## Running Automated Tests
+
+The backend includes a comprehensive 15-test automated test suite covering unit algorithms and REST API endpoints:
+
+```bash
+cd backend
+python -m pytest -v
+```
+
+Expected output:
+```
+tests/test_api.py::test_health PASSED
+tests/test_api.py::test_duplicate_registration_rejected PASSED
+tests/test_api.py::test_wrong_password_rejected PASSED
+tests/test_api.py::test_upload_requires_auth PASSED
+tests/test_api.py::test_upload_and_analyze_resume PASSED
+tests/test_api.py::test_unsupported_file_type PASSED
+tests/test_api.py::test_recommendations_and_job_save PASSED
+tests/test_services.py::test_extract_skills_handles_special_characters PASSED
+tests/test_services.py::test_aliases_are_normalised PASSED
+tests/test_services.py::test_extract_contact PASSED
+tests/test_services.py::test_experience_estimation_merges_ranges PASSED
+tests/test_services.py::test_analyze_resume_returns_reasonable_score PASSED
+tests/test_services.py::test_skill_match_and_missing PASSED
+tests/test_services.py::test_experience_fit PASSED
+tests/test_services.py::test_recommender_ranks_relevant_job_first PASSED
+
+======================== 15 passed in 3.06s ========================
+```
+
+---
+
+## REST API Reference
+
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Public | Register new candidate account |
+| `POST` | `/api/auth/login` | Public | Authenticate user & issue JWT bearer token |
+| `GET` | `/api/auth/me` | Authenticated | Retrieve current user profile |
+| `POST` | `/api/resumes/upload` | Authenticated | Upload resume file (.pdf, .docx, .txt), parse, and analyze |
+| `GET` | `/api/resumes` | Authenticated | List all uploaded resumes for the current user |
+| `GET` | `/api/resumes/{id}` | Owner | Retrieve single resume and full diagnostic report |
+| `DELETE`| `/api/resumes/{id}` | Owner | Delete resume from system |
+| `GET` | `/api/jobs` | Public | Search and list active vacancies (`?q=`, `?skip=`, `?limit=`) |
+| `GET` | `/api/jobs/{id}` | Public | Retrieve detailed job specifications |
+| `GET` | `/api/jobs/recommendations/{resume_id}` | Owner | Retrieve top-N ranked job matches with fit breakdown |
+| `POST` | `/api/jobs/{id}/save` | Authenticated | Bookmark job to personal portfolio |
+| `DELETE`| `/api/jobs/{id}/save` | Authenticated | Remove job from bookmarks |
+| `GET` | `/api/jobs/saved/me` | Authenticated | List saved jobs for current user |
+| `POST` | `/api/jobs` | Admin | Post new job opportunity (skills normalized) |
+| `DELETE`| `/api/jobs/{id}` | Admin | Delete vacancy from catalog |
+| `GET` | `/api/health` | Public | Health check |
+
+---
+
+## ATS Scoring & Algorithm Design
+
+### ATS 6-Factor Scoring Model (100 Points Max)
+
+1. **Contact Information (15 pts)**: Email (6 pts) + Phone (5 pts) + LinkedIn/GitHub link (4 pts).
+2. **Standard Sections (25 pts)**: Summary (3 pts), Experience (6 pts), Education (5 pts), Skills (5 pts), Projects (4 pts), Certifications (2 pts).
+3. **Skill Richness (25 pts)**: $\min(\text{skills}, 15) / 15 \times 25$.
+4. **Resume Length (10 pts)**: 300–900 words (10 pts); 150–299 or 901–1300 words (5 pts); otherwise 0 pts.
+5. **Quantified Achievements (15 pts)**: $\min(\text{metrics}, 5) / 5 \times 15$ (e.g., "reduced latency by 40%", "5000 users").
+6. **Action Verbs (10 pts)**: $\min(\text{verbs}, 5) / 5 \times 10$ (e.g., developed, implemented, optimized).
+
+### Hybrid Recommendation Formulation
+
+$$\text{FinalScore} = 0.55 \times \text{SkillMatch} + 0.30 \times \text{TextSimilarity} + 0.15 \times \text{ExperienceFit}$$
+
+- **SkillMatch**: $\frac{|\text{CandidateSkills} \cap \text{JobRequiredSkills}|}{|\text{JobRequiredSkills}|}$
+- **TextSimilarity**: Cosine similarity between TF-IDF vector of resume and vector of job description ($2 \times \text{Title} + \text{Description}$).
+- **ExperienceFit**: 1.0 if candidate experience $\ge$ required experience, otherwise $\frac{\text{CandidateExp}}{\text{RequiredExp}}$.
+
+---
+
+## Troubleshooting & FAQs
+
+- **Port 8000 or 5173 already in use**:
+  You can run the backend on a different port using `uvicorn app.main:app --port 8001`, and start the frontend using `npm run dev -- --port 5174`.
+- **Database resets**:
+  The SQLite database file is located at `backend/resume_analyzer.db`. Running `python seed_jobs.py` will automatically create the tables and seed jobs if they do not exist.
+- **Scanned PDF uploads**:
+  If a PDF contains scanned image bitmaps without an embedded text layer, the parser returns HTTP status 422 with a message indicating that text cannot be extracted. Upload text-based PDFs, DOCX, or TXT files.
+
+---
+
+*Academic Year 2026/2027 • Mekdela Amba University • Department of Software Engineering*
+# resume-analyzer-and-job-recomendation
