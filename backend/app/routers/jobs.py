@@ -24,6 +24,27 @@ def create_job(payload: JobCreate, db: Session = Depends(get_db), _: User = Depe
     return job
 
 
+@router.put("/{job_id}", response_model=JobOut)
+def update_job(
+    job_id: int,
+    payload: JobCreate,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    job = db.get(Job, job_id)
+    if not job:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+
+    data = payload.model_dump()
+    data["required_skills"] = sorted({normalize(skill) for skill in data["required_skills"] if skill.strip()})
+    for field, value in data.items():
+        setattr(job, field, value)
+
+    db.commit()
+    db.refresh(job)
+    return job
+
+
 @router.get("", response_model=list[JobOut])
 def list_jobs(
     q: str | None = Query(None, description="search title or company"),

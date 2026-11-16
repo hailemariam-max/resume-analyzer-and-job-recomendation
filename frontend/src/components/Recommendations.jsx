@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { getRecommendations, saveJob, unsaveJob, listSavedJobs } from "../api";
+import ApplyButton from "./ApplyButton";
+import SalaryRange from "./SalaryRange";
 
-export default function Recommendations({ resumeId, onSavedChange }) {
+export default function Recommendations({ resumeId, canApply = true, onSavedChange }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -135,6 +137,7 @@ export default function Recommendations({ resumeId, onSavedChange }) {
                   </div>
 
                   <div className="job-company-row">
+                    <SalaryRange job={job} />
                     <span className="job-pill">📍 {job.location}</span>
                     <span className="job-pill">⏱ {job.job_type}</span>
                     <span className="job-pill">🎓 {job.min_experience} yr min exp</span>
@@ -194,6 +197,7 @@ export default function Recommendations({ resumeId, onSavedChange }) {
                 </div>
 
                 <div className="job-footer">
+                  {canApply && <ApplyButton job={job} />}
                   <button
                     type="button"
                     className="btn-secondary"
@@ -231,6 +235,7 @@ export default function Recommendations({ resumeId, onSavedChange }) {
             </div>
 
             <div className="job-company-row">
+              <SalaryRange job={selectedJobModal} />
               <span className="job-pill">📍 {selectedJobModal.location}</span>
               <span className="job-pill">⏱ {selectedJobModal.job_type}</span>
               <span className="job-pill">🎓 {selectedJobModal.min_experience} yrs min experience</span>
@@ -253,6 +258,7 @@ export default function Recommendations({ resumeId, onSavedChange }) {
             </div>
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1.5rem" }}>
+              {canApply && <ApplyButton job={selectedJobModal} />}
               <button
                 type="button"
                 className={savedJobIds.has(selectedJobModal.id) ? "btn-secondary" : "btn-primary"}

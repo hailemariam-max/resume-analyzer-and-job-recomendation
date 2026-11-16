@@ -1,7 +1,7 @@
 """Pydantic request / response schemas."""
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class UserCreate(BaseModel):
@@ -45,6 +45,14 @@ class JobCreate(BaseModel):
     description: str = Field(min_length=10)
     required_skills: List[str] = []
     min_experience: float = 0.0
+    salary_min: Optional[float] = Field(default=None, ge=0)
+    salary_max: Optional[float] = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def validate_salary_range(self):
+        if self.salary_min is not None and self.salary_max is not None and self.salary_max < self.salary_min:
+            raise ValueError("Maximum salary must be greater than or equal to minimum salary")
+        return self
 
 
 class JobOut(JobCreate):

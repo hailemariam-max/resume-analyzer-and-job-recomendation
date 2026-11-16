@@ -1,12 +1,21 @@
 """FastAPI application entry point."""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 
 from .config import settings
 from .database import Base, engine
 from .routers import auth, jobs, resumes
 
 Base.metadata.create_all(bind=engine)
+
+# Add salary columns to existing databases as well as newly created tables.
+job_columns = {column["name"] for column in inspect(engine).get_columns("jobs")}
+with engine.begin() as connection:
+    if "salary_min" not in job_columns:
+        connection.execute(text("ALTER TABLE jobs ADD COLUMN salary_min FLOAT"))
+    if "salary_max" not in job_columns:
+        connection.execute(text("ALTER TABLE jobs ADD COLUMN salary_max FLOAT"))
 
 app = FastAPI(
     title="Resume Analyzer & Job Recommendation System",

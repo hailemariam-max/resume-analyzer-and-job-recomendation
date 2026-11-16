@@ -155,6 +155,14 @@ export async function createJob(jobData) {
   });
 }
 
+export async function updateJob(jobId, jobData) {
+  return request(`/api/jobs/${jobId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(jobData),
+  });
+}
+
 export async function deleteJob(jobId) {
   return request(`/api/jobs/${jobId}`, {
     method: "DELETE",

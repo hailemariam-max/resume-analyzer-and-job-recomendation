@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { listSavedJobs, unsaveJob } from "../api";
+import ApplyButton from "./ApplyButton";
+import SalaryRange from "./SalaryRange";
 
-export default function SavedJobs({ onSavedChange, onGoToAnalyzer }) {
+export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyzer }) {
   const [savedJobs, setSavedJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -70,6 +72,7 @@ export default function SavedJobs({ onSavedChange, onGoToAnalyzer }) {
                 </div>
 
                 <div className="job-company-row">
+                  <SalaryRange job={job} />
                   <span className="job-pill">📍 {job.location}</span>
                   <span className="job-pill">⏱ {job.job_type}</span>
                   <span className="job-pill">🎓 {job.min_experience} yrs min</span>
@@ -94,6 +97,7 @@ export default function SavedJobs({ onSavedChange, onGoToAnalyzer }) {
               </div>
 
               <div className="job-footer">
+                {canApply && <ApplyButton job={job} />}
                 <button
                   type="button"
                   className="btn-secondary"
@@ -128,6 +132,7 @@ export default function SavedJobs({ onSavedChange, onGoToAnalyzer }) {
             </div>
 
             <div className="job-company-row">
+              <SalaryRange job={selectedJob} />
               <span className="job-pill">📍 {selectedJob.location}</span>
               <span className="job-pill">⏱ {selectedJob.job_type}</span>
               <span className="job-pill">🎓 {selectedJob.min_experience} yrs min experience</span>
@@ -150,6 +155,7 @@ export default function SavedJobs({ onSavedChange, onGoToAnalyzer }) {
             </div>
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1.5rem" }}>
+              {canApply && <ApplyButton job={selectedJob} />}
               <button
                 type="button"
                 className="btn-danger"

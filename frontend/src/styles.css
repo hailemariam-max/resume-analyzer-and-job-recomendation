@@ -189,6 +189,60 @@ button:disabled {
   transform: none !important;
 }
 
+.apply-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.apply-button:hover {
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.dashboard-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.dashboard-contact h2 {
+  margin-bottom: 0.35rem;
+}
+
+.dashboard-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.dashboard-contact-links a {
+  color: var(--primary-light);
+  text-decoration: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.dashboard-contact-links a:hover {
+  background: rgba(99, 102, 241, 0.12);
+  border-color: var(--border-glow);
+}
+
 /* Cards & Layout */
 .app-container {
   max-width: 1240px;
@@ -859,6 +913,8 @@ button:disabled {
   margin-top: 1.25rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 /* Modal Dialogs */

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { createJob, deleteJob, listJobs } from "../api";
+import { createJob, deleteJob, listJobs, updateJob } from "../api";
 
 export default function AdminJobs() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingJob, setEditingJob] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -15,6 +16,8 @@ export default function AdminJobs() {
     location: "Remote",
     job_type: "Full-time",
     min_experience: 1,
+    salary_min: "",
+    salary_max: "",
     description: "",
     required_skills: "",
   });
@@ -51,33 +54,83 @@ export default function AdminJobs() {
 
     setSubmitting(true);
     try {
-      await createJob({
+      const jobData = {
         title: form.title.trim(),
         company: form.company.trim(),
         location: form.location.trim() || "Remote",
         job_type: form.job_type,
         min_experience: Number(form.min_experience) || 0,
+        salary_min: form.salary_min === "" ? null : Number(form.salary_min),
+        salary_max: form.salary_max === "" ? null : Number(form.salary_max),
         description: form.description.trim(),
         required_skills: skillsArray,
-      });
+      };
 
-      setSuccess("Job successfully posted and indexed for recommendation!");
+      if (editingJob) {
+        await updateJob(editingJob.id, jobData);
+      } else {
+        await createJob(jobData);
+      }
+
+      setSuccess(editingJob ? "Job updated successfully." : "Job successfully posted and indexed for recommendation!");
       setShowCreateModal(false);
+      setEditingJob(null);
       setForm({
         title: "",
         company: "",
         location: "Remote",
         job_type: "Full-time",
         min_experience: 1,
+        salary_min: "",
+        salary_max: "",
         description: "",
         required_skills: "",
       });
-      loadJobs();
+      await loadJobs();
     } catch (err) {
       setError(err.message || "Failed to create job.");
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function openCreateModal() {
+    setEditingJob(null);
+    setError("");
+    setForm({
+      title: "",
+      company: "",
+      location: "Remote",
+      job_type: "Full-time",
+      min_experience: 1,
+      salary_min: "",
+      salary_max: "",
+      description: "",
+      required_skills: "",
+    });
+    setShowCreateModal(true);
+  }
+
+  function openEditModal(job) {
+    setEditingJob(job);
+    setError("");
+    setForm({
+      title: job.title || "",
+      company: job.company || "",
+      location: job.location || "Remote",
+      job_type: job.job_type || "Full-time",
+      min_experience: job.min_experience ?? 0,
+      salary_min: job.salary_min ?? "",
+      salary_max: job.salary_max ?? "",
+      description: job.description || "",
+      required_skills: (job.required_skills || []).join(", "),
+    });
+    setShowCreateModal(true);
+  }
+
+  function closeFormModal() {
+    setShowCreateModal(false);
+    setEditingJob(null);
   }
 
   async function handleDelete(jobId, jobTitle) {
@@ -98,7 +151,7 @@ export default function AdminJobs() {
           <h2>Administrator Job Management Portal</h2>
           <p>Create, inspect, and manage corporate vacancies across the recommendation corpus.</p>
         </div>
-        <button className="btn-primary" onClick={() => setShowCreateModal(true)}>
+        <button className="btn-primary" onClick={openCreateModal}>
           + Post New Job
         </button>
       </div>
@@ -129,6 +182,7 @@ export default function AdminJobs() {
                   <th style={{ padding: "0.75rem" }}>Company</th>
                   <th style={{ padding: "0.75rem" }}>Location</th>
                   <th style={{ padding: "0.75rem" }}>Min Exp</th>
+                  <th style={{ padding: "0.75rem" }}>Salary Scale (ETB/month)</th>
                   <th style={{ padding: "0.75rem" }}>Required Skills</th>
                   <th style={{ padding: "0.75rem", textAlign: "right" }}>Actions</th>
                 </tr>
@@ -142,6 +196,11 @@ export default function AdminJobs() {
                     <td style={{ padding: "0.75rem" }}>{job.company}</td>
                     <td style={{ padding: "0.75rem" }}>{job.location}</td>
                     <td style={{ padding: "0.75rem" }}>{job.min_experience} yr(s)</td>
+                    <td style={{ padding: "0.75rem" }}>
+                      {job.salary_min != null || job.salary_max != null
+                        ? `${job.salary_min != null ? Number(job.salary_min).toLocaleString() : "—"} – ${job.salary_max != null ? Number(job.salary_max).toLocaleString() : "—"} ETB`
+                        : "Not specified"}
+                    </td>
                     <td style={{ padding: "0.75rem" }}>
                       <div className="chip-container" style={{ gap: "0.25rem" }}>
                         {job.required_skills && job.required_skills.slice(0, 4).map((s) => (
@@ -158,6 +217,13 @@ export default function AdminJobs() {
                     </td>
                     <td style={{ padding: "0.75rem", textAlign: "right" }}>
                       <button
+                        className="btn-secondary"
+                        style={{ fontSize: "0.8rem", padding: "0.3rem 0.6rem", marginRight: "0.5rem" }}
+                        onClick={() => openEditModal(job)}
+                      >
+                        Edit
+                      </button>
+                      <button
                         className="btn-danger"
                         style={{ fontSize: "0.8rem", padding: "0.3rem 0.6rem" }}
                         onClick={() => handleDelete(job.id, job.title)}
@@ -173,13 +239,13 @@ export default function AdminJobs() {
         </div>
       )}
 
-      {/* Create Job Modal */}
+      {/* Create or Edit Job Modal */}
       {showCreateModal && (
-        <div className="modal-backdrop" onClick={() => setShowCreateModal(false)}>
+        <div className="modal-backdrop" onClick={closeFormModal}>
           <div className="modal-content" style={{ maxWidth: 600 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Post a New Job Opportunity</h2>
-              <button className="close-btn" onClick={() => setShowCreateModal(false)}>&times;</button>
+              <h2>{editingJob ? "Edit Job Posting" : "Post a New Job Opportunity"}</h2>
+              <button className="close-btn" onClick={closeFormModal}>&times;</button>
             </div>
 
             <form onSubmit={handleCreate}>
@@ -215,6 +281,33 @@ export default function AdminJobs() {
                     placeholder="e.g. Addis Ababa or Remote"
                     value={form.location}
                     onChange={(e) => setForm({ ...form, location: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                <div className="form-group">
+                  <label className="form-label">Minimum Monthly Salary (ETB)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="100"
+                    className="form-input"
+                    placeholder="e.g. 15000"
+                    value={form.salary_min}
+                    onChange={(e) => setForm({ ...form, salary_min: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Maximum Monthly Salary (ETB)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="100"
+                    className="form-input"
+                    placeholder="e.g. 30000"
+                    value={form.salary_max}
+                    onChange={(e) => setForm({ ...form, salary_max: e.target.value })}
                   />
                 </div>
               </div>
@@ -273,11 +366,11 @@ export default function AdminJobs() {
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1.5rem" }}>
-                <button type="button" className="btn-secondary" onClick={() => setShowCreateModal(false)}>
+                <button type="button" className="btn-secondary" onClick={closeFormModal}>
                   Cancel
                 </button>
                 <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? <span className="spinner"></span> : "Save Job"}
+                  {submitting ? <span className="spinner"></span> : editingJob ? "Save Changes" : "Save Job"}
                 </button>
               </div>
             </form>

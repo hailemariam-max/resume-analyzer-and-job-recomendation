@@ -101,6 +101,18 @@ export default function App() {
           <>
             <Hero />
 
+            <section className="card dashboard-contact" aria-labelledby="dashboard-contact-title">
+              <div>
+                <h2 id="dashboard-contact-title">Contact the Admin</h2>
+                <p>Questions about a position or the platform? Get in touch.</p>
+              </div>
+              <div className="dashboard-contact-links">
+                <a href="mailto:hailemariam488@gmail.com">✉ hailemariam488@gmail.com</a>
+                <a href="tel:+251968847164">☎ +251 968 847 164</a>
+                <a href="https://github.com/hailemariam-max" target="_blank" rel="noreferrer">GitHub: hailemariam-max ↗</a>
+              </div>
+            </section>
+
             <UploadResume
               authed={Boolean(user)}
               onAnalyzed={handleResumeAnalyzed}
@@ -126,6 +138,7 @@ export default function App() {
                 <div ref={recommendationsRef}>
                   <Recommendations
                     resumeId={activeResume.id}
+                    canApply={user?.role !== "admin"}
                     onSavedChange={loadUserData}
                   />
                 </div>
@@ -137,6 +150,7 @@ export default function App() {
         {activeTab === "jobs" && (
           <JobSearch
             authed={Boolean(user)}
+            canApply={user?.role !== "admin"}
             onPromptLogin={() => setIsAuthModalOpen(true)}
             onSavedChange={loadUserData}
           />
@@ -144,6 +158,7 @@ export default function App() {
 
         {activeTab === "saved" && (
           <SavedJobs
+            canApply={user?.role !== "admin"}
             onSavedChange={loadUserData}
             onGoToAnalyzer={() => setActiveTab("analyzer")}
           />
