@@ -10,7 +10,7 @@ if (-not (Test-Path $PythonExe)) {
 }
 
 Write-Host "===================================================" -ForegroundColor Cyan
-Write-Host "  TalentPulse Resume Analyzer & Job Recommendation" -ForegroundColor Cyan
+Write-Host "  HAJOBEMA Resume Analyzer & Job Recommendation" -ForegroundColor Cyan
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host "Backend API:  http://localhost:8000 (Docs: http://localhost:8000/docs)" -ForegroundColor Yellow
 Write-Host "Frontend App: http://localhost:5173" -ForegroundColor Green

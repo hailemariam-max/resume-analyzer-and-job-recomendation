@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { getRecommendations, saveJob, unsaveJob, listSavedJobs } from "../api";
 import ApplyButton from "./ApplyButton";
+import CompanyEmail from "./CompanyEmail";
 import SalaryRange from "./SalaryRange";
+import JobDates from "./JobDates";
 
 export default function Recommendations({ resumeId, canApply = true, onSavedChange }) {
   const [items, setItems] = useState([]);
@@ -137,6 +139,7 @@ export default function Recommendations({ resumeId, canApply = true, onSavedChan
                   </div>
 
                   <div className="job-company-row">
+                    <JobDates job={job} />
                     <SalaryRange job={job} />
                     <span className="job-pill">📍 {job.location}</span>
                     <span className="job-pill">⏱ {job.job_type}</span>
@@ -194,6 +197,7 @@ export default function Recommendations({ resumeId, canApply = true, onSavedChan
                       </>
                     )}
                   </div>
+                  <CompanyEmail job={job} />
                 </div>
 
                 <div className="job-footer">
@@ -235,6 +239,7 @@ export default function Recommendations({ resumeId, canApply = true, onSavedChan
             </div>
 
             <div className="job-company-row">
+              <JobDates job={selectedJobModal} />
               <SalaryRange job={selectedJobModal} />
               <span className="job-pill">📍 {selectedJobModal.location}</span>
               <span className="job-pill">⏱ {selectedJobModal.job_type}</span>
@@ -255,6 +260,7 @@ export default function Recommendations({ resumeId, canApply = true, onSavedChan
                   <span className="chip" key={s}>{s}</span>
                 ))}
               </div>
+              <CompanyEmail job={selectedJobModal} />
             </div>
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1.5rem" }}>

@@ -1,4 +1,4 @@
-# TalentPulse | Resume Analyzer & Job Recommendation System
+# HAJOBEMA | Resume Analyzer & Job Recommendation System
 
 An intelligent, full-stack web application for automated resume parsing, ATS (Applicant Tracking System) scoring, skill taxonomy extraction, and personalized job matching using Natural Language Processing and Hybrid Content-Based Filtering.
 
@@ -30,7 +30,7 @@ Developed as a Final Year Project Documentation and Implementation for the Depar
 
 Job seekers frequently face high rejection rates due to unstructured resumes or missing target keywords, without receiving actionable feedback. Recruiters receive hundreds of resumes for a single opening and depend on automated ATS filters that discard qualified candidates.
 
-**TalentPulse** bridges this gap:
+**HAJOBEMA** bridges this gap:
 1. **Automated Document Ingestion**: Accepts resumes in **PDF**, **DOCX**, and **TXT** formats (up to 5 MB).
 2. **Deterministic Information Extraction**: Parses contact coordinates (email, phone, LinkedIn, GitHub), standard sections, educational credentials, and experience spans.
 3. **Curated Skills Taxonomy**: Detects 79 canonical skills (123 searchable terms with aliases) across 7 software engineering disciplines using regex with custom non-word boundaries.
@@ -182,6 +182,20 @@ docker compose up --build
 ---
 
 ## Seed Data & Demo Accounts
+
+### NLP Training Dataset
+
+The recommender already uses TF-IDF and cosine similarity for resume-to-job matching. It also has a supervised NLP training example: `backend/data/job_nlp_dataset.csv` contains 1,200 balanced, labeled job descriptions (200 each across six categories), and `backend/train_job_model.py` trains a TF-IDF + Logistic Regression job-category classifier. `backend/build_job_dataset.py` regenerates this dataset deterministically.
+
+Run it from the backend directory:
+
+```bash
+python train_job_model.py
+```
+
+To regenerate the CSV first, run `python build_job_dataset.py`. The training script reports accuracy on a stratified held-out split, then fits and saves the final model using all dataset rows.
+
+The trained model is written to `backend/models/job_category_model.joblib`. The included rows are generated demo data; replace them with representative, reviewed job descriptions before relying on category predictions. Retrain after changing the CSV.
 
 The database comes pre-seeded with 8 diverse engineering vacancies and an administrator account:
 

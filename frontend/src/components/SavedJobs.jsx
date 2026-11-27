@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { listSavedJobs, unsaveJob } from "../api";
 import ApplyButton from "./ApplyButton";
+import CompanyEmail from "./CompanyEmail";
 import SalaryRange from "./SalaryRange";
+import JobDates from "./JobDates";
 
 export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyzer }) {
   const [savedJobs, setSavedJobs] = useState([]);
@@ -72,6 +74,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
                 </div>
 
                 <div className="job-company-row">
+                  <JobDates job={job} />
                   <SalaryRange job={job} />
                   <span className="job-pill">📍 {job.location}</span>
                   <span className="job-pill">⏱ {job.job_type}</span>
@@ -93,6 +96,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
                       </span>
                     ))}
                   </div>
+                  <CompanyEmail job={job} />
                 </div>
               </div>
 
@@ -132,6 +136,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
             </div>
 
             <div className="job-company-row">
+              <JobDates job={selectedJob} />
               <SalaryRange job={selectedJob} />
               <span className="job-pill">📍 {selectedJob.location}</span>
               <span className="job-pill">⏱ {selectedJob.job_type}</span>
@@ -152,6 +157,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
                   <span className="chip" key={s}>{s}</span>
                 ))}
               </div>
+              <CompanyEmail job={selectedJob} />
             </div>
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1.5rem" }}>

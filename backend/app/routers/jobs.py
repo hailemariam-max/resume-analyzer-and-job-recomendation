@@ -1,4 +1,6 @@
 """Job CRUD (admin), recommendations and saved jobs (candidate)."""
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
@@ -17,6 +19,7 @@ router = APIRouter(prefix="/api/jobs", tags=["jobs"])
 def create_job(payload: JobCreate, db: Session = Depends(get_db), _: User = Depends(require_admin)):
     data = payload.model_dump()
     data["required_skills"] = sorted({normalize(s) for s in data["required_skills"] if s.strip()})
+    data["created_at"] = datetime.now(timezone.utc)
     job = Job(**data)
     db.add(job)
     db.commit()

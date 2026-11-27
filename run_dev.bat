@@ -1,7 +1,7 @@
 @echo off
-title TalentPulse - Starting Services
+title HAJOBEMA - Starting Services
 echo ===================================================
-echo   TalentPulse Resume Analyzer ^& Job Recommendation
+echo   HAJOBEMA Resume Analyzer ^& Job Recommendation
 echo   Starting Backend (FastAPI) and Frontend (Vite)
 echo ===================================================
 echo.
@@ -16,10 +16,10 @@ if exist "%ROOT_DIR%.venv\Scripts\python.exe" (
 )
 
 :: Launch Backend in a separate window
-start "TalentPulse Backend (FastAPI)" cmd /k "cd /d "%ROOT_DIR%backend" && %PYTHON_EXE% -m uvicorn app.main:app --reload --port 8000"
+start "HAJOBEMA Backend (FastAPI)" cmd /k "cd /d "%ROOT_DIR%backend" && %PYTHON_EXE% -m uvicorn app.main:app --reload --port 8000"
 
 :: Launch Frontend in a separate window
-start "TalentPulse Frontend (Vite)" cmd /k "cd /d "%ROOT_DIR%frontend" && npm run dev"
+start "HAJOBEMA Frontend (Vite)" cmd /k "cd /d "%ROOT_DIR%frontend" && npm run dev"
 
 echo Services started in separate terminal windows!
 echo - Backend API:  http://localhost:8000 (Swagger docs: http://localhost:8000/docs)

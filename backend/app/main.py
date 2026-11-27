@@ -1,4 +1,5 @@
 """FastAPI application entry point."""
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
@@ -16,7 +17,8 @@ with engine.begin() as connection:
         connection.execute(text("ALTER TABLE jobs ADD COLUMN salary_min FLOAT"))
     if "salary_max" not in job_columns:
         connection.execute(text("ALTER TABLE jobs ADD COLUMN salary_max FLOAT"))
-
+    if "company_email" not in job_columns:
+        connection.execute(text("ALTER TABLE jobs ADD COLUMN company_email VARCHAR(320)"))
 app = FastAPI(
     title="Resume Analyzer & Job Recommendation System",
     description="An Intelligent Web-Based System for Automated Resume Parsing, ATS Scoring and Personalized Job Matching",

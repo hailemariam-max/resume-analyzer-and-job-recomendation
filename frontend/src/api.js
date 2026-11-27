@@ -1,4 +1,4 @@
-// Centralized API client for TalentPulse Resume Analyzer & Job Recommender
+// Centralized API client for HAJOBEMA Resume Analyzer & Job Recommender
 
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 

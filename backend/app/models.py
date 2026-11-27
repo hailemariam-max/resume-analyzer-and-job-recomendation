@@ -49,6 +49,7 @@ class Job(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String(200), index=True, nullable=False)
     company: Mapped[str] = mapped_column(String(200), nullable=False)
+    company_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
     location: Mapped[str] = mapped_column(String(200), default="Remote")
     job_type: Mapped[str] = mapped_column(String(50), default="Full-time")
     description: Mapped[str] = mapped_column(Text, nullable=False)

@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLogout, savedCount = 0 }) {
+export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLogout, savedCount = 0, hasResume = false }) {
   return (
     <header className="navbar">
       <div className="brand" onClick={() => setActiveTab("analyzer")}>
@@ -14,7 +14,7 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
           </svg>
         </div>
         <div>
-          <span className="brand-text">TalentPulse</span>
+          <span className="brand-text">HAJOBEMA</span>
         </div>
       </div>
 
@@ -31,6 +31,15 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
         >
           Job Explorer
         </button>
+        {user && (
+          <button
+            className={`nav-tab ${activeTab === "recommendations" ? "active" : ""}`}
+            onClick={() => setActiveTab("recommendations")}
+            disabled={!hasResume}
+          >
+            Recommendations
+          </button>
+        )}
         {user && (
           <button
             className={`nav-tab ${activeTab === "saved" ? "active" : ""}`}

@@ -48,7 +48,7 @@ export default function AnalysisReport({ resume, onGoToRecommendations }) {
         </div>
         {onGoToRecommendations && (
           <button className="btn-primary" onClick={onGoToRecommendations}>
-            View Job Matches &rarr;
+            Next: Job Recommendations &rarr;
           </button>
         )}
       </div>

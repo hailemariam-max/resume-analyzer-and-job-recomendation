@@ -13,6 +13,7 @@ export default function AdminJobs() {
   const [form, setForm] = useState({
     title: "",
     company: "",
+    company_email: "",
     location: "Remote",
     job_type: "Full-time",
     min_experience: 1,
@@ -43,8 +44,8 @@ export default function AdminJobs() {
     setError("");
     setSuccess("");
 
-    if (!form.title.trim() || !form.company.trim() || !form.description.trim()) {
-      return setError("Title, Company, and Description are required fields.");
+    if (!form.title.trim() || !form.company.trim() || !form.company_email.trim() || !form.description.trim()) {
+      return setError("Title, Company, Company Email, and Description are required fields.");
     }
 
     const skillsArray = form.required_skills
@@ -57,6 +58,7 @@ export default function AdminJobs() {
       const jobData = {
         title: form.title.trim(),
         company: form.company.trim(),
+        company_email: form.company_email.trim(),
         location: form.location.trim() || "Remote",
         job_type: form.job_type,
         min_experience: Number(form.min_experience) || 0,
@@ -78,6 +80,7 @@ export default function AdminJobs() {
       setForm({
         title: "",
         company: "",
+        company_email: "",
         location: "Remote",
         job_type: "Full-time",
         min_experience: 1,
@@ -100,6 +103,7 @@ export default function AdminJobs() {
     setForm({
       title: "",
       company: "",
+      company_email: "",
       location: "Remote",
       job_type: "Full-time",
       min_experience: 1,
@@ -117,6 +121,7 @@ export default function AdminJobs() {
     setForm({
       title: job.title || "",
       company: job.company || "",
+      company_email: job.company_email || "",
       location: job.location || "Remote",
       job_type: job.job_type || "Full-time",
       min_experience: job.min_experience ?? 0,
@@ -181,6 +186,7 @@ export default function AdminJobs() {
                   <th style={{ padding: "0.75rem" }}>Title</th>
                   <th style={{ padding: "0.75rem" }}>Company</th>
                   <th style={{ padding: "0.75rem" }}>Location</th>
+                  <th style={{ padding: "0.75rem" }}>Posted</th>
                   <th style={{ padding: "0.75rem" }}>Min Exp</th>
                   <th style={{ padding: "0.75rem" }}>Salary Scale (ETB/month)</th>
                   <th style={{ padding: "0.75rem" }}>Required Skills</th>
@@ -195,6 +201,7 @@ export default function AdminJobs() {
                     </td>
                     <td style={{ padding: "0.75rem" }}>{job.company}</td>
                     <td style={{ padding: "0.75rem" }}>{job.location}</td>
+                    <td style={{ padding: "0.75rem" }}>{job.created_at ? new Date(job.created_at).toLocaleDateString("en-ET") : "—"}</td>
                     <td style={{ padding: "0.75rem" }}>{job.min_experience} yr(s)</td>
                     <td style={{ padding: "0.75rem" }}>
                       {job.salary_min != null || job.salary_max != null
@@ -214,6 +221,11 @@ export default function AdminJobs() {
                           </span>
                         )}
                       </div>
+                      {job.company_email && (
+                        <a href={`mailto:${job.company_email}`} style={{ display: "inline-block", marginTop: "0.5rem", color: "var(--primary-light)" }}>
+                          {job.company_email}
+                        </a>
+                      )}
                     </td>
                     <td style={{ padding: "0.75rem", textAlign: "right" }}>
                       <button
@@ -363,6 +375,18 @@ export default function AdminJobs() {
                 <span style={{ fontSize: "0.75rem", color: "var(--text-subtle)", marginTop: "0.25rem", display: "block" }}>
                   Skills are automatically normalized against our 79 canonical skills taxonomy.
                 </span>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Company Email</label>
+                <input
+                  type="email"
+                  className="form-input"
+                  placeholder="e.g. careers@company.com"
+                  value={form.company_email}
+                  onChange={(e) => setForm({ ...form, company_email: e.target.value })}
+                  required
+                />
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1.5rem" }}>
