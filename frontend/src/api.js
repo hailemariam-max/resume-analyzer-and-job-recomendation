@@ -1,6 +1,8 @@
 // Centralized API client for HAJOBEMA Resume Analyzer & Job Recommender
 
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+// In development, send API calls through Vite's proxy to avoid browser CORS and
+// localhost/127.0.0.1 origin mismatches. Set VITE_API_URL for a separate API host.
+const BASE = import.meta.env.VITE_API_URL ?? "";
 
 export const getToken = () => localStorage.getItem("token");
 export const setToken = (t) => {
@@ -36,7 +38,15 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${BASE}${path}`, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(`${BASE}${path}`, { ...options, headers });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("Could not connect to the API. Make sure the backend is running and try again.");
+    }
+    throw error;
+  }
   if (!res.ok) {
     let errDetail = `Request failed with status ${res.status}`;
     try {
@@ -88,9 +98,10 @@ export async function getMe() {
 }
 
 // Resume Operations
-export async function uploadResume(file) {
+export async function uploadResume(file, consentGiven = false) {
   const form = new FormData();
   form.append("file", file);
+  form.append("consent_given", String(consentGiven));
   return request("/api/resumes/upload", {
     method: "POST",
     body: form,
@@ -105,6 +116,14 @@ export async function getResume(resumeId) {
   return request(`/api/resumes/${resumeId}`);
 }
 
+export async function updateResumeProfile(resumeId, profile) {
+  return request(`/api/resumes/${resumeId}/profile`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+  });
+}
+
 export async function deleteResume(resumeId) {
   return request(`/api/resumes/${resumeId}`, {
     method: "DELETE",
@@ -114,6 +133,18 @@ export async function deleteResume(resumeId) {
 // Job Recommendations & Search
 export async function getRecommendations(resumeId, topN = 10) {
   return request(`/api/jobs/recommendations/${resumeId}?top_n=${topN}`);
+}
+
+export async function submitRecommendationFeedback(resumeId, jobId, relevant) {
+  return request("/api/jobs/feedback/recommendation", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ resume_id: resumeId, job_id: jobId, relevant }),
+  });
+}
+
+export async function getSkillTrends(limit = 12) {
+  return request(`/api/jobs/skill-trends?limit=${limit}`);
 }
 
 export async function listJobs(q = "", skip = 0, limit = 50) {

@@ -101,6 +101,20 @@ def test_upload_and_analyze_resume():
     assert "experience_years" in body
 
 
+def test_job_creation_parses_skills_and_experience_from_description():
+    login = client.post("/api/auth/login", data={"username": "admin@example.com", "password": "Admin12345"})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    response = client.post("/api/jobs", headers=headers, json={
+        "title": "Python API Developer",
+        "company": "Example Technology",
+        "description": "Build Python FastAPI services with PostgreSQL. Requires 3+ years of relevant experience.",
+        "required_skills": [],
+    })
+    assert response.status_code == 201
+    assert {"python", "fastapi", "postgresql"} <= set(response.json()["required_skills"])
+    assert response.json()["min_experience"] == 3
+
+
 def test_unsupported_file_type():
     res = client.post("/api/resumes/upload", files={"file": ("cv.exe", b"x" * 400)}, headers=auth_headers())
     assert res.status_code == 415
@@ -119,6 +133,37 @@ def test_recommendations_and_job_save():
     recs = rec_res.json()
     assert len(recs) > 0
     first_job_id = recs[0]["job"]["id"]
+    assert "improvement_tips" in recs[0]
+    assert "extra_skills" in recs[0]
+
+    # Add enough labeled jobs to activate the feedback-trained ranking model.
+    db = SessionLocal()
+    additional_jobs = [
+        Job(title="Python API Engineer", company="Company A", description="Build Python FastAPI services with PostgreSQL", required_skills=["python", "fastapi"], min_experience=1),
+        Job(title="Java Platform Engineer", company="Company B", description="Develop Java Spring Boot services and Docker deployments", required_skills=["java", "spring boot"], min_experience=2),
+        Job(title="Data Scientist", company="Company C", description="Analyze data using Python machine learning and pandas", required_skills=["python", "machine learning"], min_experience=2),
+    ]
+    db.add_all(additional_jobs)
+    db.commit()
+    for job in additional_jobs:
+        db.refresh(job)
+    labeled_jobs = [first_job_id, *[job.id for job in additional_jobs]]
+    db.close()
+    for job_id, relevant in zip(labeled_jobs, [True, False, True, False]):
+        feedback_res = client.post(
+            "/api/jobs/feedback/recommendation",
+            json={"resume_id": resume_id, "job_id": job_id, "relevant": relevant},
+            headers=headers,
+        )
+        assert feedback_res.status_code == 200
+    refreshed = client.get(f"/api/jobs/recommendations/{resume_id}?top_n=5", headers=headers).json()
+    assert next(item for item in refreshed if item["job"]["id"] == first_job_id)["user_feedback"] is True
+    assert all(item["ranking_method"] == "learned_from_feedback" for item in refreshed)
+    assert all(item["feedback_samples"] == 4 for item in refreshed)
+
+    trends_res = client.get("/api/jobs/skill-trends")
+    assert trends_res.status_code == 200
+    assert any(item["skill"] == "python" for item in trends_res.json())
 
     # Save job
     save_res = client.post(f"/api/jobs/{first_job_id}/save", headers=headers)

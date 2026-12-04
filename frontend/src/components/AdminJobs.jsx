@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { useLanguage } from "../LanguageContext";
 import { createJob, deleteJob, listJobs, updateJob } from "../api";
 
 export default function AdminJobs() {
+  const { t } = useLanguage();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -153,11 +155,11 @@ export default function AdminJobs() {
     <section>
       <div className="card" style={{ marginBottom: "2rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h2>Administrator Job Management Portal</h2>
-          <p>Create, inspect, and manage corporate vacancies across the recommendation corpus.</p>
+          <h2>{t("Administrator Job Management Portal")}</h2>
+          <p>{t("Create, inspect, and manage corporate vacancies across the recommendation corpus.")}</p>
         </div>
         <button className="btn-primary" onClick={openCreateModal}>
-          + Post New Job
+          {t("+ Post New Job")}
         </button>
       </div>
 
@@ -171,26 +173,26 @@ export default function AdminJobs() {
       {loading ? (
         <div className="card" style={{ textAlign: "center", padding: "3rem" }}>
           <span className="spinner" style={{ width: 32, height: 32, marginBottom: "1rem" }}></span>
-          <p>Loading catalog...</p>
+          <p>{t("Loading catalog...")}</p>
         </div>
       ) : (
         <div className="card">
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem" }}>
-            <h3>Active Listings ({jobs.length})</h3>
+            <h3>{t("Active Listings")} ({jobs.length})</h3>
           </div>
 
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border-subtle)", textAlign: "left", color: "var(--text-subtle)" }}>
-                  <th style={{ padding: "0.75rem" }}>Title</th>
-                  <th style={{ padding: "0.75rem" }}>Company</th>
-                  <th style={{ padding: "0.75rem" }}>Location</th>
-                  <th style={{ padding: "0.75rem" }}>Posted</th>
-                  <th style={{ padding: "0.75rem" }}>Min Exp</th>
-                  <th style={{ padding: "0.75rem" }}>Salary Scale (ETB/month)</th>
-                  <th style={{ padding: "0.75rem" }}>Required Skills</th>
-                  <th style={{ padding: "0.75rem", textAlign: "right" }}>Actions</th>
+                  <th style={{ padding: "0.75rem" }}>{t("Title")}</th>
+                  <th style={{ padding: "0.75rem" }}>{t("Company")}</th>
+                  <th style={{ padding: "0.75rem" }}>{t("Location")}</th>
+                  <th style={{ padding: "0.75rem" }}>{t("Posted")}</th>
+                  <th style={{ padding: "0.75rem" }}>{t("Min Exp")}</th>
+                  <th style={{ padding: "0.75rem" }}>{t("Salary Scale (ETB/month)")}</th>
+                  <th style={{ padding: "0.75rem" }}>{t("Required Skills")}</th>
+                  <th style={{ padding: "0.75rem", textAlign: "right" }}>{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -233,14 +235,14 @@ export default function AdminJobs() {
                         style={{ fontSize: "0.8rem", padding: "0.3rem 0.6rem", marginRight: "0.5rem" }}
                         onClick={() => openEditModal(job)}
                       >
-                        Edit
+                        {t("Edit")}
                       </button>
                       <button
                         className="btn-danger"
                         style={{ fontSize: "0.8rem", padding: "0.3rem 0.6rem" }}
                         onClick={() => handleDelete(job.id, job.title)}
                       >
-                        Delete
+                        {t("Delete")}
                       </button>
                     </td>
                   </tr>
@@ -256,13 +258,13 @@ export default function AdminJobs() {
         <div className="modal-backdrop" onClick={closeFormModal}>
           <div className="modal-content" style={{ maxWidth: 600 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>{editingJob ? "Edit Job Posting" : "Post a New Job Opportunity"}</h2>
+              <h2>{editingJob ? t("Edit Job Posting") : t("Post a New Job Opportunity")}</h2>
               <button className="close-btn" onClick={closeFormModal}>&times;</button>
             </div>
 
             <form onSubmit={handleCreate}>
               <div className="form-group">
-                <label className="form-label">Job Title</label>
+                  <label className="form-label">{t("Job Title")}</label>
                 <input
                   type="text"
                   className="form-input"
@@ -275,7 +277,7 @@ export default function AdminJobs() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                 <div className="form-group">
-                  <label className="form-label">Company</label>
+                  <label className="form-label">{t("Company")}</label>
                   <input
                     type="text"
                     className="form-input"
@@ -286,7 +288,7 @@ export default function AdminJobs() {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Location</label>
+                  <label className="form-label">{t("Location")}</label>
                   <input
                     type="text"
                     className="form-input"
@@ -299,7 +301,7 @@ export default function AdminJobs() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                 <div className="form-group">
-                  <label className="form-label">Minimum Monthly Salary (ETB)</label>
+                  <label className="form-label">{t("Minimum Monthly Salary (ETB)")}</label>
                   <input
                     type="number"
                     min="0"
@@ -311,7 +313,7 @@ export default function AdminJobs() {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Maximum Monthly Salary (ETB)</label>
+                  <label className="form-label">{t("Maximum Monthly Salary (ETB)")}</label>
                   <input
                     type="number"
                     min="0"
@@ -326,7 +328,7 @@ export default function AdminJobs() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                 <div className="form-group">
-                  <label className="form-label">Job Type</label>
+                  <label className="form-label">{t("Job Type")}</label>
                   <select
                     className="form-select"
                     value={form.job_type}
@@ -339,7 +341,7 @@ export default function AdminJobs() {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Min Experience (Years)</label>
+                  <label className="form-label">{t("Min Experience (Years)")}</label>
                   <input
                     type="number"
                     step="0.5"
@@ -352,7 +354,7 @@ export default function AdminJobs() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Job Description</label>
+                <label className="form-label">{t("Job Description")}</label>
                 <textarea
                   className="form-textarea"
                   rows={4}
@@ -364,7 +366,7 @@ export default function AdminJobs() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Required Skills (Comma separated)</label>
+                <label className="form-label">{t("Required Skills (Comma separated)")}</label>
                 <input
                   type="text"
                   className="form-input"
@@ -373,12 +375,12 @@ export default function AdminJobs() {
                   onChange={(e) => setForm({ ...form, required_skills: e.target.value })}
                 />
                 <span style={{ fontSize: "0.75rem", color: "var(--text-subtle)", marginTop: "0.25rem", display: "block" }}>
-                  Skills are automatically normalized against our 79 canonical skills taxonomy.
+                  {t("Skills are normalized to the canonical vocabulary. The job title and description are also parsed for known skills and explicit experience requirements.")}
                 </span>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Company Email</label>
+                <label className="form-label">{t("Company Email")}</label>
                 <input
                   type="email"
                   className="form-input"
@@ -391,10 +393,10 @@ export default function AdminJobs() {
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1.5rem" }}>
                 <button type="button" className="btn-secondary" onClick={closeFormModal}>
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? <span className="spinner"></span> : editingJob ? "Save Changes" : "Save Job"}
+                  {submitting ? <span className="spinner"></span> : editingJob ? t("Save Changes") : t("Save Job")}
                 </button>
               </div>
             </form>

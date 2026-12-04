@@ -1,25 +1,27 @@
 import React from "react";
 import { deleteResume } from "../api";
+import { useLanguage } from "../LanguageContext";
 
 export default function ResumeHistory({ resumes, activeResumeId, onSelectResume, onResumeDeleted }) {
+  const { t } = useLanguage();
   if (!resumes || resumes.length === 0) return null;
 
   async function handleDelete(e, resumeId, filename) {
     e.stopPropagation();
-    if (!window.confirm(`Are you sure you want to delete "${filename}"?`)) return;
+    if (!window.confirm(`${t("Are you sure you want to delete")} "${filename}"?`)) return;
     try {
       await deleteResume(resumeId);
       onResumeDeleted(resumeId);
     } catch (err) {
-      alert(err.message || "Failed to delete resume.");
+      alert(err.message || t("Failed to delete resume."));
     }
   }
 
   return (
     <div className="card" style={{ marginBottom: "2rem" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-        <h3>Your Uploaded Resumes ({resumes.length})</h3>
-        <span style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>Click any resume to view report</span>
+        <h3>{t("Your Uploaded Resumes")} ({resumes.length})</h3>
+        <span style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>{t("Click any resume to view report")}</span>
       </div>
 
       <div className="resume-history-list">
@@ -55,13 +57,13 @@ export default function ResumeHistory({ resumes, activeResumeId, onSelectResume,
                           borderRadius: 4,
                         }}
                       >
-                        Active
+                        {t("Active")}
                       </span>
                     )}
                   </div>
                   <div style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>
-                    {res.skills ? `${res.skills.length} skills detected` : ""} •{" "}
-                    {res.experience_years ? `${res.experience_years} yrs exp` : "0 yrs exp"} •{" "}
+                    {res.skills ? `${res.skills.length} ${t("skills detected")}` : ""} •{" "}
+                    {res.experience_years ? `${res.experience_years} ${t("yrs exp")}` : `0 ${t("yrs exp")}`} •{" "}
                     {new Date(res.created_at).toLocaleDateString()}
                   </div>
                 </div>
@@ -72,9 +74,9 @@ export default function ResumeHistory({ resumes, activeResumeId, onSelectResume,
                 className="btn-danger"
                 style={{ fontSize: "0.75rem", padding: "0.25rem 0.5rem" }}
                 onClick={(e) => handleDelete(e, res.id, res.filename)}
-                title="Delete this resume"
+                title={t("Delete this resume")}
               >
-                Delete
+                {t("Delete")}
               </button>
             </div>
           );

@@ -1,6 +1,8 @@
 import React from "react";
+import { useLanguage } from "../LanguageContext";
 
-export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLogout, savedCount = 0, hasResume = false }) {
+export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLogout, savedCount = 0, hasResume = false, language, onToggleLanguage }) {
+  const { t } = useLanguage();
   return (
     <header className="navbar">
       <div className="brand" onClick={() => setActiveTab("analyzer")}>
@@ -23,13 +25,13 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
           className={`nav-tab ${activeTab === "analyzer" ? "active" : ""}`}
           onClick={() => setActiveTab("analyzer")}
         >
-          Resume Analyzer
+          {t("Resume Analyzer")}
         </button>
         <button
           className={`nav-tab ${activeTab === "jobs" ? "active" : ""}`}
           onClick={() => setActiveTab("jobs")}
         >
-          Job Explorer
+          {t("Job Explorer")}
         </button>
         {user && (
           <button
@@ -37,7 +39,7 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
             onClick={() => setActiveTab("recommendations")}
             disabled={!hasResume}
           >
-            Recommendations
+            {t("Recommendations")}
           </button>
         )}
         {user && (
@@ -45,7 +47,7 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
             className={`nav-tab ${activeTab === "saved" ? "active" : ""}`}
             onClick={() => setActiveTab("saved")}
           >
-            Saved Jobs {savedCount > 0 && `(${savedCount})`}
+            {t("Saved Jobs")} {savedCount > 0 && `(${savedCount})`}
           </button>
         )}
         {user && user.role === "admin" && (
@@ -53,25 +55,28 @@ export default function Navbar({ user, activeTab, setActiveTab, onOpenAuth, onLo
             className={`nav-tab ${activeTab === "admin" ? "active" : ""}`}
             onClick={() => setActiveTab("admin")}
           >
-            Admin Portal
+            {t("Admin Portal")}
           </button>
         )}
       </nav>
 
       <div className="nav-user">
+        <button className="language-toggle" type="button" onClick={onToggleLanguage} aria-label={language === "en" ? "Switch language to Amharic" : "ቋንቋውን ወደ እንግሊዝኛ ቀይር"}>
+          {language === "en" ? "አማርኛ" : "English"}
+        </button>
         {user ? (
           <>
             <div className="user-badge">
               <span className="user-name">{user.full_name}</span>
-              <span className={`user-role role-${user.role}`}>{user.role}</span>
+              <span className={`user-role role-${user.role}`}>{t(user.role)}</span>
             </div>
             <button className="btn-secondary" onClick={onLogout}>
-              Sign Out
+              {t("Sign Out")}
             </button>
           </>
         ) : (
           <button className="btn-primary" onClick={onOpenAuth}>
-            Sign In / Register
+            {t("Sign In / Register")}
           </button>
         )}
       </div>

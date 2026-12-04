@@ -28,6 +28,8 @@ services:
   frontend:
     image: node:20-alpine
     container_name: resume_analyzer_frontend
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8000
     working_dir: /app
     volumes:
       - ./frontend:/app

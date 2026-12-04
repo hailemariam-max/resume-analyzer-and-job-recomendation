@@ -1,4 +1,4 @@
-# HAJOBEMA | Resume Analyzer & Job Recommendation System
+# TalentPulse | Resume Analyzer & Job Recommendation System
 
 An intelligent, full-stack web application for automated resume parsing, ATS (Applicant Tracking System) scoring, skill taxonomy extraction, and personalized job matching using Natural Language Processing and Hybrid Content-Based Filtering.
 
@@ -22,6 +22,7 @@ Developed as a Final Year Project Documentation and Implementation for the Depar
 - [Running Automated Tests](#running-automated-tests)
 - [REST API Reference](#rest-api-reference)
 - [ATS Scoring & Algorithm Design](#ats-scoring--algorithm-design)
+- [Model Evaluation, Vocabulary & Data Policy](#model-evaluation-vocabulary--data-policy)
 - [Troubleshooting & FAQs](#troubleshooting--faqs)
 
 ---
@@ -30,12 +31,12 @@ Developed as a Final Year Project Documentation and Implementation for the Depar
 
 Job seekers frequently face high rejection rates due to unstructured resumes or missing target keywords, without receiving actionable feedback. Recruiters receive hundreds of resumes for a single opening and depend on automated ATS filters that discard qualified candidates.
 
-**HAJOBEMA** bridges this gap:
-1. **Automated Document Ingestion**: Accepts resumes in **PDF**, **DOCX**, and **TXT** formats (up to 5 MB).
-2. **Deterministic Information Extraction**: Parses contact coordinates (email, phone, LinkedIn, GitHub), standard sections, educational credentials, and experience spans.
+**TalentPulse** bridges this gap:
+1. **Automated Document Ingestion**: Upload resumes as **PDF**, **DOCX**, or plain-text **TXT** files (up to 5 MB).
+2. **Structured Resume Profile**: Extracts skills, education, and experience, along with contact details and standard resume sections.
 3. **Curated Skills Taxonomy**: Detects 79 canonical skills (123 searchable terms with aliases) across 7 software engineering disciplines using regex with custom non-word boundaries.
 4. **Transparent ATS Scoring**: Produces an explainable score between 0 and 100 based on 6 weighted components, paired with concrete improvement recommendations.
-5. **Hybrid Content-Based Recommender**: Ranks corporate vacancies using a composite multi-signal formula:
+5. **Explained Job Matching**: Compares the resume profile with job descriptions and ranks vacancies using a composite multi-signal formula. Recommendations show matching skills and missing skills, while the analysis report suggests ways to improve the resume:
    $$\text{Score}(r, j) = 0.55 \times \text{SkillMatch} + 0.30 \times \text{TextSim} + 0.15 \times \text{ExpFit}$$
    Revealing both matched skills and the missing skill gap for career growth.
 
@@ -44,6 +45,15 @@ Job seekers frequently face high rejection rates due to unstructured resumes or 
 ## Key Features
 
 - **Document Parsing**: Robust PDF extraction with `pdfplumber`, DOCX extraction across paragraphs and layout tables with `python-docx`, and resilient multi-encoding text decoding.
+- **Flexible Resume Review**: Upload by drag-and-drop, paste resume text, review and edit the parsed skills, education, and experience, then download a text report.
+- **Explained Job Fit**: View ranked job match scores with score bars and a skills gap showing matching, missing, and additional profile skills.
+- **Role-Specific Resume Tips**: See actionable suggestions for each vacancy based on missing skills, experience fit, and text similarity.
+- **Job Description Parsing**: Extract known taxonomy skills and explicit experience requirements from job text when creating or editing vacancies.
+- **Feedback-Tuned Ranking**: Mark job matches relevant or not relevant. After four labeled jobs with both choices, a personalized logistic ranker learns from the candidate's feedback.
+- **Job Skill Trends**: Review an at-a-glance chart of skill frequency across the available job catalog.
+- **English and Amharic Section Headings**: Detect the standard resume sections when headings are written in English or supported Amharic terms. Skill, degree, and ATS phrase extraction remains primarily English-based.
+- **Bilingual Interface**: Use the English/አማርኛ button in the header to switch the main interface language. The selection is saved in this browser.
+- **Consent & Responsive Layout**: Resume analysis requires accepting the data notice, and the analysis and recommendation views adapt to mobile screens.
 - **Skill Taxonomy Engine**: 79 canonical skills categorized into *Programming Languages*, *Web & Mobile*, *Databases*, *Data & AI*, *DevOps & Cloud*, *Engineering Practices*, and *Soft Skills*. Longest-phrase greedy matching prevents substrings collisions (e.g., "react native" before "react", "c++", "c#", "node.js").
 - **ATS Readiness Audit**: Interactive radial score gauge color-coded into Good (75-100), Fair (50-74), and Poor (<50), with 6 factor bars: Contact (15 pts), Sections (25 pts), Skill Richness (25 pts), Length (10 pts), Quantified Metrics (15 pts), and Action Verbs (10 pts).
 - **Candidate Portfolio**: Candidates can list, view, and delete their previously analyzed resumes with strict user-ownership enforcement.
@@ -156,7 +166,7 @@ In a separate terminal window:
 cd frontend
 
 # Install npm dependencies
-npm install
+cd frontend
 
 # Start the Vite development server
 npm run dev
@@ -183,20 +193,6 @@ docker compose up --build
 
 ## Seed Data & Demo Accounts
 
-### NLP Training Dataset
-
-The recommender already uses TF-IDF and cosine similarity for resume-to-job matching. It also has a supervised NLP training example: `backend/data/job_nlp_dataset.csv` contains 1,200 balanced, labeled job descriptions (200 each across six categories), and `backend/train_job_model.py` trains a TF-IDF + Logistic Regression job-category classifier. `backend/build_job_dataset.py` regenerates this dataset deterministically.
-
-Run it from the backend directory:
-
-```bash
-python train_job_model.py
-```
-
-To regenerate the CSV first, run `python build_job_dataset.py`. The training script reports accuracy on a stratified held-out split, then fits and saves the final model using all dataset rows.
-
-The trained model is written to `backend/models/job_category_model.joblib`. The included rows are generated demo data; replace them with representative, reviewed job descriptions before relying on category predictions. Retrain after changing the CSV.
-
 The database comes pre-seeded with 8 diverse engineering vacancies and an administrator account:
 
 ### Demo Accounts
@@ -212,7 +208,7 @@ The database comes pre-seeded with 8 diverse engineering vacancies and an admini
 
 ## Running Automated Tests
 
-The backend includes a comprehensive 15-test automated test suite covering unit algorithms and REST API endpoints:
+The backend includes a 19-test automated test suite covering unit algorithms, Amharic section labels, name/gender swap invariance, job description parsing, feedback ranking, and REST API endpoints:
 
 ```bash
 cd backend
@@ -226,6 +222,7 @@ tests/test_api.py::test_duplicate_registration_rejected PASSED
 tests/test_api.py::test_wrong_password_rejected PASSED
 tests/test_api.py::test_upload_requires_auth PASSED
 tests/test_api.py::test_upload_and_analyze_resume PASSED
+tests/test_api.py::test_job_creation_parses_skills_and_experience_from_description PASSED
 tests/test_api.py::test_unsupported_file_type PASSED
 tests/test_api.py::test_recommendations_and_job_save PASSED
 tests/test_services.py::test_extract_skills_handles_special_characters PASSED
@@ -233,11 +230,14 @@ tests/test_services.py::test_aliases_are_normalised PASSED
 tests/test_services.py::test_extract_contact PASSED
 tests/test_services.py::test_experience_estimation_merges_ranges PASSED
 tests/test_services.py::test_analyze_resume_returns_reasonable_score PASSED
+tests/test_services.py::test_name_and_gender_swap_does_not_change_ats_score PASSED
+tests/test_services.py::test_amharic_resume_section_headings_are_detected PASSED
+tests/test_services.py::test_job_description_parses_required_skills_and_experience PASSED
 tests/test_services.py::test_skill_match_and_missing PASSED
 tests/test_services.py::test_experience_fit PASSED
 tests/test_services.py::test_recommender_ranks_relevant_job_first PASSED
 
-======================== 15 passed in 3.06s ========================
+======================== 19 passed ========================
 ```
 
 ---
@@ -250,12 +250,15 @@ tests/test_services.py::test_recommender_ranks_relevant_job_first PASSED
 | `POST` | `/api/auth/login` | Public | Authenticate user & issue JWT bearer token |
 | `GET` | `/api/auth/me` | Authenticated | Retrieve current user profile |
 | `POST` | `/api/resumes/upload` | Authenticated | Upload resume file (.pdf, .docx, .txt), parse, and analyze |
+| `PUT` | `/api/resumes/{id}/profile` | Owner | Save corrected skills, education, and experience |
 | `GET` | `/api/resumes` | Authenticated | List all uploaded resumes for the current user |
 | `GET` | `/api/resumes/{id}` | Owner | Retrieve single resume and full diagnostic report |
 | `DELETE`| `/api/resumes/{id}` | Owner | Delete resume from system |
 | `GET` | `/api/jobs` | Public | Search and list active vacancies (`?q=`, `?skip=`, `?limit=`) |
 | `GET` | `/api/jobs/{id}` | Public | Retrieve detailed job specifications |
 | `GET` | `/api/jobs/recommendations/{resume_id}` | Owner | Retrieve top-N ranked job matches with fit breakdown |
+| `POST` | `/api/jobs/feedback/recommendation` | Authenticated owner | Label a recommendation relevant or not relevant for personalized ranking |
+| `GET` | `/api/jobs/skill-trends` | Public | View skill frequency in job descriptions across the catalog |
 | `POST` | `/api/jobs/{id}/save` | Authenticated | Bookmark job to personal portfolio |
 | `DELETE`| `/api/jobs/{id}/save` | Authenticated | Remove job from bookmarks |
 | `GET` | `/api/jobs/saved/me` | Authenticated | List saved jobs for current user |
@@ -283,6 +286,17 @@ $$\text{FinalScore} = 0.55 \times \text{SkillMatch} + 0.30 \times \text{TextSimi
 - **SkillMatch**: $\frac{|\text{CandidateSkills} \cap \text{JobRequiredSkills}|}{|\text{JobRequiredSkills}|}$
 - **TextSimilarity**: Cosine similarity between TF-IDF vector of resume and vector of job description ($2 \times \text{Title} + \text{Description}$).
 - **ExperienceFit**: 1.0 if candidate experience $\ge$ required experience, otherwise $\frac{\text{CandidateExp}}{\text{RequiredExp}}$.
+
+---
+
+## Model Evaluation, Vocabulary & Data Policy
+
+The project documentation includes an annotation guide and fictional annotated resume examples, the implemented skill vocabulary and aliases, a paired name/gender swap check, and the current data handling policy. These materials describe the present rule-based prototype; they are not evidence of production hiring validation or legal review.
+
+- [Annotation guide and annotated test resumes](docs/annotation-guide.md)
+- [Skill vocabulary](docs/skill-vocabulary.md)
+- [Fairness check: name/gender swap](docs/fairness-test-results.md)
+- [Data retention and consent policy](docs/data-retention-and-consent.md)
 
 ---
 

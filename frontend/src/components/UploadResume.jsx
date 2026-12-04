@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { uploadResume } from "../api";
+import { useLanguage } from "../LanguageContext";
 
 const SAMPLE_RESUME_TEXT = `Abebe Kebede
 abebe.kebede@example.com | +251 911 234 567 | github.com/abebek | linkedin.com/in/abebek
@@ -37,11 +38,14 @@ AWS Certified Solutions Architect - Associate
 `;
 
 export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
+  const { t } = useLanguage();
   const [dragOver, setDragOver] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [pendingFile, setPendingFile] = useState(null);
+  const [pastedText, setPastedText] = useState("");
+  const [consentGiven, setConsentGiven] = useState(false);
   const fileInputRef = useRef(null);
 
   // If user just authenticated and had a pending file selected, upload it immediately
@@ -55,9 +59,13 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
 
   function handleFileSelect(file) {
     if (!file) return;
+    if (!consentGiven) {
+      setError(t("Please review and accept the resume data notice before analyzing your resume."));
+      return;
+    }
     const ext = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
     if (![".pdf", ".docx", ".txt"].includes(ext)) {
-      setError(`Unsupported file format "${ext}". Please upload a PDF, DOCX, or TXT file.`);
+      setError(`${t("Unsupported file format")} "${ext}". ${t("Please upload a PDF, DOCX, or TXT file.")}`);
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -78,25 +86,29 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
   }
 
   async function handleUpload(fileToUpload = selectedFile) {
+    if (!consentGiven) {
+      setError(t("Please review and accept the resume data notice before analyzing your resume."));
+      return;
+    }
     if (!authed) {
       setPendingFile(fileToUpload);
       onPromptLogin();
       return;
     }
     if (!fileToUpload) {
-      setError("Please select a resume file to analyze.");
+      setError(t("Please select a resume file to analyze."));
       return;
     }
 
     setLoading(true);
     setError("");
     try {
-      const resume = await uploadResume(fileToUpload);
+      const resume = await uploadResume(fileToUpload, consentGiven);
       onAnalyzed(resume);
       setSelectedFile(null);
       setPendingFile(null);
     } catch (err) {
-      setError(err.message || "Failed to analyze resume.");
+      setError(err.message || t("Failed to analyze resume."));
     } finally {
       setLoading(false);
     }
@@ -105,12 +117,17 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
   function handleSampleUpload() {
     const sampleBlob = new Blob([SAMPLE_RESUME_TEXT], { type: "text/plain" });
     const sampleFile = new File([sampleBlob], "Sample_Software_Engineer_Resume.txt", { type: "text/plain" });
-    if (!authed) {
-      setPendingFile(sampleFile);
-      onPromptLogin();
+    handleFileSelect(sampleFile);
+  }
+
+  function handlePastedTextUpload() {
+    const text = pastedText.trim();
+    if (!text) {
+      setError(t("Paste or type your resume text before analyzing it."));
       return;
     }
-    handleUpload(sampleFile);
+    const textFile = new File([text], "pasted_resume.txt", { type: "text/plain" });
+    handleFileSelect(textFile);
   }
 
   return (
@@ -129,9 +146,9 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
           }}
         >
           <div>
-            <strong style={{ color: "var(--primary-light)" }}>Welcome!</strong>{" "}
+            <strong style={{ color: "var(--primary-light)" }}>{t("Welcome!")}</strong>{" "}
             <span style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-              Please sign in to upload, score, and receive personalized job recommendations.
+              {t("Please sign in to upload, score, and receive personalized job recommendations.")}
             </span>
           </div>
           <button
@@ -140,15 +157,15 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
             style={{ fontSize: "0.85rem", padding: "0.4rem 0.9rem" }}
             onClick={onPromptLogin}
           >
-            Sign In / Register
+            {t("Sign In / Register")}
           </button>
         </div>
       )}
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
         <div>
-          <h2>Analyze Your Resume</h2>
-          <p>Upload your resume in PDF, DOCX, or TXT format for automated ATS diagnostic scoring and matching.</p>
+          <h2>{t("Analyze Your Resume")}</h2>
+          <p>{t("Upload a PDF, DOCX, or plain-text TXT resume to extract your profile, get improvement suggestions, and find explained job matches.")}</p>
         </div>
         <button
           type="button"
@@ -157,7 +174,40 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
           disabled={loading}
           title="Try with built-in software engineer resume"
         >
-          Try Sample Resume
+          {t("Try Sample Resume")}
+        </button>
+      </div>
+
+      <div className="consent-box">
+        <label className="consent-label">
+          <input type="checkbox" checked={consentGiven} onChange={(e) => setConsentGiven(e.target.checked)} />
+          <span>{t("I agree to have my resume text and extracted profile stored in my account for analysis and job recommendations. I can delete saved resumes from my account.")}</span>
+        </label>
+        <details>
+          <summary>{t("How resume data is handled")}</summary>
+          <p>{t("Resume text and analysis are stored until you delete the resume. The current prototype does not automatically expire stored resumes. Review the data-retention and consent policy before uploading sensitive information.")}</p>
+        </details>
+      </div>
+
+      <div style={{ marginBottom: "1.25rem" }}>
+        <label className="form-label" htmlFor="resume-text-input">{t("Or type or paste your resume text")}</label>
+        <textarea
+          id="resume-text-input"
+          className="form-textarea"
+          rows={8}
+          value={pastedText}
+          onChange={(e) => setPastedText(e.target.value)}
+          placeholder={t("Paste or type your resume here, including your skills, education, and experience...")}
+          style={{ resize: "vertical", marginBottom: "0.75rem" }}
+          disabled={loading}
+        />
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={handlePastedTextUpload}
+          disabled={loading || !pastedText.trim()}
+        >
+          {t("Analyze Pasted Text")}
         </button>
       </div>
 
@@ -205,17 +255,18 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
         <h3 style={{ marginBottom: "0.25rem" }}>
           {loading ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-              <span className="spinner"></span> Extracting &amp; Analyzing Resume...
+              <span className="spinner"></span> {t("Extracting & Analyzing Resume...")}
             </span>
           ) : (
             <>
-              Drag &amp; drop your PDF / DOCX resume here, or <span style={{ color: "var(--primary-light)", textDecoration: "underline" }}>browse files</span>
+              {t("Drag & drop your PDF, DOCX, or TXT resume here, or ")}<span style={{ color: "var(--primary-light)", textDecoration: "underline" }}>{t("browse files")}</span>
             </>
           )}
         </h3>
         <p className="file-spec-hint">
-          Supports text-based &amp; scanned PDF, DOCX, and TXT documents (Max size: 5 MB)
+          {t("Supports text-based or scanned PDF, DOCX, and plain-text TXT files (Max size: 5 MB)")}
         </p>
+        <p className="file-spec-hint">{t("English and selected Amharic section headings are recognized; skill and ATS phrase extraction is currently English-based.")}</p>
       </div>
 
       {selectedFile && !loading && (
@@ -240,7 +291,7 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
               onClick={() => handleUpload()}
               disabled={loading}
             >
-              Analyze Resume
+              {t("Analyze Resume")}
             </button>
             <button
               type="button"
@@ -251,7 +302,7 @@ export default function UploadResume({ onAnalyzed, authed, onPromptLogin }) {
               }}
               disabled={loading}
             >
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </div>

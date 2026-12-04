@@ -56,6 +56,15 @@ def recommend(resume_text: str, candidate_skills: list[str], candidate_years: fl
         s_score, matched, missing = skill_match(candidate_skills, job.required_skills)
         e_score = experience_fit(candidate_years, job.min_experience)
         final = W_SKILL * s_score + W_TEXT * sim + W_EXP * e_score
+        tips = []
+        if missing:
+            tips.append("Add relevant evidence for: " + ", ".join(missing[:5]) + ".")
+        if candidate_years < job.min_experience:
+            tips.append(f"Highlight projects or responsibilities that demonstrate readiness for {job.min_experience:g} years of experience.")
+        if sim < 0.25:
+            tips.append("Tailor your summary and experience bullets to the role's responsibilities and terminology.")
+        if not tips:
+            tips.append("Emphasize measurable achievements that connect your experience to this role.")
         results.append({
             "job": job,
             "score": round(final * 100, 1),
@@ -64,6 +73,9 @@ def recommend(resume_text: str, candidate_skills: list[str], candidate_years: fl
             "experience_fit": round(e_score * 100, 1),
             "matched_skills": matched,
             "missing_skills": missing,
+            "extra_skills": sorted(cand for cand in {normalize(s) for s in candidate_skills} if cand not in {normalize(s) for s in job.required_skills}),
+            "improvement_tips": tips,
+            "user_feedback": None,
         })
     results.sort(key=lambda r: r["score"], reverse=True)
     return results[:top_n]

@@ -10,8 +10,14 @@ import JobSearch from "./components/JobSearch";
 import SavedJobs from "./components/SavedJobs";
 import AdminJobs from "./components/AdminJobs";
 import ResumeHistory from "./components/ResumeHistory";
+import { LanguageProvider, useLanguage } from "./LanguageContext";
 
 export default function App() {
+  return <LanguageProvider><AppShell /></LanguageProvider>;
+}
+
+function AppShell() {
+  const { t, language, toggleLanguage } = useLanguage();
   const [token, setTokenState] = useState(getToken());
   const [user, setUser] = useState(getCachedUser());
   const [authReady, setAuthReady] = useState(!getToken());
@@ -76,6 +82,11 @@ export default function App() {
     setActiveTab("analyzer");
   }
 
+  function handleProfileSaved(updatedResume) {
+    setActiveResume(updatedResume);
+    setUserResumes((prev) => prev.map((item) => item.id === updatedResume.id ? updatedResume : item));
+  }
+
   function handleResumeDeleted(deletedId) {
     setUserResumes((prev) => prev.filter((r) => r.id !== deletedId));
     if (activeResume && activeResume.id === deletedId) {
@@ -90,7 +101,7 @@ export default function App() {
   if (!user) {
     return (
       <div className="app-container auth-page">
-        <header className="auth-brand"><span className="brand-text">HAJOBEMA</span></header>
+        <header className="auth-brand"><span className="brand-text">HAJOBEMA</span><button className="language-toggle" onClick={toggleLanguage}>{language === "en" ? "አማርኛ" : "English"}</button></header>
         <AuthModal
           isOpen
           isRequired
@@ -111,6 +122,8 @@ export default function App() {
         onLogout={() => setIsSignOutConfirmOpen(true)}
         savedCount={savedCount}
         hasResume={Boolean(activeResume)}
+        language={language}
+        onToggleLanguage={toggleLanguage}
       />
 
       <main>
@@ -133,7 +146,7 @@ export default function App() {
               />
             )}
 
-            {activeResume && <AnalysisReport resume={activeResume} onGoToRecommendations={() => setActiveTab("recommendations")} />}
+            {activeResume && <AnalysisReport resume={activeResume} onGoToRecommendations={() => setActiveTab("recommendations")} onProfileSaved={handleProfileSaved} />}
           </>
         )}
 
@@ -141,10 +154,10 @@ export default function App() {
           <section className="recommendations-page">
             <div className="recommendations-page-header">
               <div>
-                <h1>Recommended Jobs</h1>
-                <p>Personalized matches based on {activeResume.filename}.</p>
+                <h1>{t("Recommended Jobs")}</h1>
+                <p>{t("Personalized matches based on ")}{activeResume.filename}.</p>
               </div>
-              <button className="btn-outline" onClick={() => setActiveTab("analyzer")}>← Back to Resume Report</button>
+              <button className="btn-outline" onClick={() => setActiveTab("analyzer")}>{t("← Back to Resume Report")}</button>
             </div>
             <Recommendations
               resumeId={activeResume.id}
@@ -178,8 +191,8 @@ export default function App() {
 
       {user.role === "candidate" && <section className="card dashboard-contact" aria-labelledby="dashboard-contact-title">
         <div>
-          <h2 id="dashboard-contact-title">Contact the Admin</h2>
-          <p>Questions about a position or the platform? Get in touch.</p>
+          <h2 id="dashboard-contact-title">{t("Contact the Admin")}</h2>
+          <p>{t("Questions about a position or the platform? Get in touch.")}</p>
         </div>
         <div className="dashboard-contact-links">
           <a href="mailto:hailemariam488@gmail.com">✉ hailemariam488@gmail.com</a>
@@ -198,11 +211,11 @@ export default function App() {
       {isSignOutConfirmOpen && (
         <div className="modal-backdrop confirm-backdrop" role="presentation" onClick={() => setIsSignOutConfirmOpen(false)}>
           <section className="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="signout-title" onClick={(event) => event.stopPropagation()}>
-            <h2 id="signout-title">Sign out?</h2>
-            <p>You’ll need to sign in again to access your dashboard.</p>
+            <h2 id="signout-title">{t("Sign out?")}</h2>
+            <p>{t("You’ll need to sign in again to access your dashboard.")}</p>
             <div className="confirm-actions">
-              <button className="btn-outline" onClick={() => setIsSignOutConfirmOpen(false)}>Cancel</button>
-              <button className="btn-primary" onClick={() => { setIsSignOutConfirmOpen(false); handleLogout(); }}>Sign Out</button>
+              <button className="btn-outline" onClick={() => setIsSignOutConfirmOpen(false)}>{t("Cancel")}</button>
+              <button className="btn-primary" onClick={() => { setIsSignOutConfirmOpen(false); handleLogout(); }}>{t("Sign Out")}</button>
             </div>
           </section>
         </div>
@@ -210,7 +223,7 @@ export default function App() {
 
       <footer className="footer">
         <p style={{ fontWeight: 600, color: "var(--text-bright)", marginBottom: "0.4rem" }}>
-          HAJOBEMA • Resume Analyzer &amp; Job Recommendation System
+          HAJOBEMA • {t("Resume Analyzer & Job Recommendation System")}
         </p>
         <p style={{ color: "var(--text-subtle)", fontSize: "0.8rem" }}>
           Department of Software Engineering, Mekdela Amba University • Hybrid Content-Based Filtering &amp; ATS Scoring

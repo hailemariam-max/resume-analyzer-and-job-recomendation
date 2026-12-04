@@ -1,19 +1,23 @@
 import React, { useEffect, useState } from "react";
-import { listJobs, saveJob, unsaveJob, listSavedJobs } from "../api";
+import { listJobs, saveJob, unsaveJob, listSavedJobs, getSkillTrends } from "../api";
 import ApplyButton from "./ApplyButton";
 import CompanyEmail from "./CompanyEmail";
 import SalaryRange from "./SalaryRange";
 import JobDates from "./JobDates";
+import { useLanguage } from "../LanguageContext";
 
 export default function JobSearch({ authed, canApply = true, onPromptLogin, onSavedChange }) {
+  const { t } = useLanguage();
   const [jobs, setJobs] = useState([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [savedJobIds, setSavedJobIds] = useState(new Set());
   const [selectedJob, setSelectedJob] = useState(null);
+  const [skillTrends, setSkillTrends] = useState([]);
 
   useEffect(() => {
     fetchJobs(query);
+    getSkillTrends().then(setSkillTrends).catch(() => setSkillTrends([]));
     if (authed) {
       loadSaved();
     }
@@ -71,16 +75,16 @@ export default function JobSearch({ authed, canApply = true, onPromptLogin, onSa
   return (
     <section>
       <div className="card" style={{ marginBottom: "2rem" }}>
-        <h2>Explore Open Tech Positions</h2>
+        <h2>{t("Explore Open Tech Positions")}</h2>
         <p style={{ marginBottom: "1.25rem" }}>
-          Browse all advertised jobs or search by position title, company name, or location.
+          {t("Browse all advertised jobs or search by position title, company name, or location.")}
         </p>
 
         <form onSubmit={handleSearchSubmit} style={{ display: "flex", gap: "0.75rem" }}>
           <input
             type="text"
             className="form-input"
-            placeholder="Search by title (e.g., Python, React, DevOps) or company..."
+            placeholder={t("Search by title (e.g., Python, React, DevOps) or company...")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -88,10 +92,24 @@ export default function JobSearch({ authed, canApply = true, onPromptLogin, onSa
             }}
           />
           <button type="submit" className="btn-primary" style={{ flexShrink: 0 }}>
-            Search Jobs
+            {t("Search Jobs")}
           </button>
         </form>
       </div>
+
+      {skillTrends.length > 0 && <div className="card skill-trends-card">
+        <h3>{t("Skills appearing in job postings")}</h3>
+        <p>{t("Frequency across the current job catalog; this is a snapshot, not a forecast.")}</p>
+        <div className="skill-trends-list">
+          {skillTrends.map(({ skill, job_count, share_percent }) => (
+            <div className="skill-trend-row" key={skill}>
+              <span>{skill}</span>
+              <div className="progress-bar-bg"><div className="progress-bar-fill" style={{ width: `${share_percent}%` }} /></div>
+              <strong>{job_count} jobs</strong>
+            </div>
+          ))}
+        </div>
+      </div>}
 
       {loading ? (
         <div className="card" style={{ textAlign: "center", padding: "3rem" }}>
@@ -101,10 +119,10 @@ export default function JobSearch({ authed, canApply = true, onPromptLogin, onSa
       ) : jobs.length === 0 ? (
         <div className="card empty-state">
           <div className="empty-icon">🔍</div>
-          <h3>No positions matching "{query}"</h3>
-          <p>Try searching for different keywords or clear the filter.</p>
+          <h3>{t("No positions matching")} "{query}"</h3>
+          <p>{t("Try searching for different keywords or clear the filter.")}</p>
           <button className="btn-secondary" style={{ marginTop: "1rem" }} onClick={() => { setQuery(""); fetchJobs(""); }}>
-            Reset Search
+            {t("Reset Search")}
           </button>
         </div>
       ) : (
@@ -135,7 +153,7 @@ export default function JobSearch({ authed, canApply = true, onPromptLogin, onSa
 
                   <div className="job-skills-section">
                     <div style={{ fontSize: "0.8rem", color: "var(--text-subtle)", fontWeight: 600, marginBottom: "0.3rem" }}>
-                      Required Technologies:
+                      {t("Required Technologies:")}
                     </div>
                     <div className="chip-container">
                       {job.required_skills && job.required_skills.map((s) => (
@@ -156,7 +174,7 @@ export default function JobSearch({ authed, canApply = true, onPromptLogin, onSa
                     style={{ fontSize: "0.85rem", padding: "0.45rem 0.85rem" }}
                     onClick={() => setSelectedJob(job)}
                   >
-                    View Description
+                    {t("View Description")}
                   </button>
                   <button
                     type="button"

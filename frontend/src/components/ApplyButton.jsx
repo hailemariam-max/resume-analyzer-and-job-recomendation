@@ -1,31 +1,35 @@
 import React from "react";
+import { useLanguage } from "../LanguageContext";
 
 export default function ApplyButton({ job, className = "btn-primary" }) {
+  const { t, language } = useLanguage();
   const recipient = job.company_email;
   if (!recipient) {
     return (
       <span
         className="apply-button btn-secondary"
         aria-disabled="true"
-        title="The company has not provided an application email."
+        title={t("The company has not provided an application email.")}
       >
-        Email unavailable
+        {t("Email unavailable")}
       </span>
     );
   }
 
-  const subject = encodeURIComponent(`Application: ${job.title} at ${job.company}`);
+  const subject = encodeURIComponent(language === "am" ? `${job.title} ስራ ማመልከቻ - ${job.company}` : `Application: ${job.title} at ${job.company}`);
   const body = encodeURIComponent(
-    `Hello,\n\nI would like to apply for the ${job.title} position at ${job.company}.\n\nPlease find my resume attached.\n\nThank you.`
+    language === "am"
+      ? `ሰላም፣\n\nበ${job.company} የ${job.title} የስራ ቦታ ላይ ለማመልከት እፈልጋለሁ።\n\nእባክዎ የተያያዘውን ሲቪዬን ይመልከቱ።\n\nእናመሰግናለን።`
+      : `Hello,\n\nI would like to apply for the ${job.title} position at ${job.company}.\n\nPlease find my resume attached.\n\nThank you.`
   );
 
   return (
     <a
       className={`apply-button ${className}`}
       href={`mailto:${recipient}?subject=${subject}&body=${body}`}
-      aria-label={`Apply for ${job.title} at ${job.company} by email to ${recipient}`}
+      aria-label={`${t("Apply")} ${job.title} ${t("at")} ${job.company} ${t("by email to")} ${recipient}`}
     >
-      Apply
+      {t("Apply")}
     </a>
   );
 }

@@ -4,8 +4,10 @@ import ApplyButton from "./ApplyButton";
 import CompanyEmail from "./CompanyEmail";
 import SalaryRange from "./SalaryRange";
 import JobDates from "./JobDates";
+import { useLanguage } from "../LanguageContext";
 
 export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyzer }) {
+  const { t } = useLanguage();
   const [savedJobs, setSavedJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -40,7 +42,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
     return (
       <section className="card" style={{ textAlign: "center", padding: "3rem" }}>
         <span className="spinner" style={{ width: 32, height: 32, marginBottom: "1rem" }}></span>
-        <p>Loading your saved positions...</p>
+        <p>{t("Loading your saved positions...")}</p>
       </section>
     );
   }
@@ -48,17 +50,17 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
   return (
     <section>
       <div className="card" style={{ marginBottom: "2rem" }}>
-        <h2>Bookmarked Job Opportunities</h2>
-        <p>Jobs you have saved for future application or skill gap preparation.</p>
+        <h2>{t("Bookmarked Job Opportunities")}</h2>
+        <p>{t("Jobs you have saved for future application or skill gap preparation.")}</p>
       </div>
 
       {savedJobs.length === 0 ? (
         <div className="card empty-state">
           <div className="empty-icon">⭐</div>
-          <h3>No saved jobs yet</h3>
-          <p>Explore recommended jobs or browse open positions to bookmark them here.</p>
+          <h3>{t("No saved jobs yet")}</h3>
+          <p>{t("Explore recommended jobs or browse open positions to bookmark them here.")}</p>
           <button className="btn-primary" style={{ marginTop: "1rem" }} onClick={onGoToAnalyzer}>
-            Go to Resume Analyzer
+            {t("Go to Resume Analyzer")}
           </button>
         </div>
       ) : (
@@ -87,7 +89,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
 
                 <div className="job-skills-section">
                   <div style={{ fontSize: "0.8rem", color: "var(--text-subtle)", fontWeight: 600, marginBottom: "0.3rem" }}>
-                    Required Skills:
+                      {t("Required Skills:")}
                   </div>
                   <div className="chip-container">
                     {job.required_skills && job.required_skills.map((s) => (
@@ -108,7 +110,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
                   style={{ fontSize: "0.85rem", padding: "0.45rem 0.85rem" }}
                   onClick={() => setSelectedJob(job)}
                 >
-                  View Details
+                  {t("View Details")}
                 </button>
                 <button
                   type="button"
@@ -116,7 +118,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
                   style={{ fontSize: "0.85rem", padding: "0.45rem 0.85rem" }}
                   onClick={() => handleRemove(job.id)}
                 >
-                  Remove
+                  {t("Remove")}
                 </button>
               </div>
             </article>
@@ -170,7 +172,7 @@ export default function SavedJobs({ canApply = true, onSavedChange, onGoToAnalyz
                   setSelectedJob(null);
                 }}
               >
-                Remove from Saved
+                {t("Remove from Saved")}
               </button>
               <button className="btn-secondary" onClick={() => setSelectedJob(null)}>
                 Close

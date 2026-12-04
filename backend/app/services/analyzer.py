@@ -9,12 +9,12 @@ PHONE_RE = re.compile(r"(\+?\d[\d\s().-]{8,}\d)")
 LINK_RE = re.compile(r"(linkedin\.com/[\w\-/]+|github\.com/[\w\-/]+)", re.IGNORECASE)
 
 SECTION_KEYWORDS = {
-    "summary": ["summary", "profile", "objective", "about me"],
-    "experience": ["experience", "employment", "work history", "internship"],
-    "education": ["education", "academic", "qualification"],
-    "skills": ["skills", "technologies", "technical skills", "competencies"],
-    "projects": ["projects", "personal projects", "academic projects"],
-    "certifications": ["certifications", "certificates", "courses", "training"],
+    "summary": ["summary", "profile", "objective", "about me", "ማጠቃለያ", "ስለ እኔ"],
+    "experience": ["experience", "employment", "work history", "internship", "የሥራ ልምድ", "የስራ ልምድ"],
+    "education": ["education", "academic", "qualification", "ትምህርት", "የትምህርት ታሪክ"],
+    "skills": ["skills", "technologies", "technical skills", "competencies", "ክህሎት", "ችሎታ"],
+    "projects": ["projects", "personal projects", "academic projects", "ፕሮጀክቶች"],
+    "certifications": ["certifications", "certificates", "courses", "training", "ሰርተፊኬቶች", "ስልጠና"],
 }
 
 DEGREE_RE = re.compile(
@@ -51,7 +51,7 @@ def detect_sections(text: str) -> dict[str, bool]:
     found = {}
     for section, keywords in SECTION_KEYWORDS.items():
         found[section] = any(
-            re.search(rf"^\s*{re.escape(k)}\b", lowered, re.MULTILINE) for k in keywords
+            re.search(rf"^\s*{re.escape(k)}(?:\b|\s|$)", lowered, re.MULTILINE) for k in keywords
         )
     return found
 
